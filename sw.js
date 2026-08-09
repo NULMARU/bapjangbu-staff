@@ -3,7 +3,7 @@
 // 중계 서버 API(다른 출처)는 절대 캐시하지 않고 항상 네트워크로 보낸다.
 // 캐시에는 "정상 응답(2xx) + 같은 출처(basic)"만 쓴다 — 배포 중 404가 한 번 나면
 // 오프라인 앱이 오류 페이지로 바뀌어 버리는 캐시 오염 사고를 막는다.
-const CACHE = 'bapjangbu-staff-v3';
+const CACHE = 'bapjangbu-staff-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 // 캐시에 담아도 되는 응답인가 — 정상 상태 + 같은 출처만 허용
