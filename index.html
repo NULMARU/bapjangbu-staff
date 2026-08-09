@@ -386,6 +386,9 @@
     background: #eef0f8; color: var(--indigo);
     font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer;
   }
+  /* 네이버 지도 확인 링크(행 오른쪽) + "밥장부 등록" 배지 */
+  .sr-map { float: right; font-size: 12px; color: var(--indigo); text-decoration: underline; padding: 6px; margin: -6px -2px 0 6px; }
+  .sr-bapjang { display: inline-block; font-size: 11px; font-weight: 700; color: #1a7f43; background: #e7f8ee; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; }
 
   /* ===== 토스트 ===== */
   #toast {
@@ -694,6 +697,8 @@
       <input type="search" id="store-search" placeholder="음식점명·동명·우편번호 5자리 (예: 불고기, 05021)" autocomplete="off" enterkeyhint="search">
       <div class="sr-hint" id="store-search-hint">이름을 입력하면 실제 음식점을 찾아드려요 · 터치하면 바로 등록<br>데이터: 행정안전부 인허가 공공데이터(LOCALDATA)</div>
       <div class="search-result" id="store-search-result"></div>
+      <div class="label" style="margin-top:14px;">우리 지역의 밥장부 음식점 — 눌러서 등록</div>
+      <div class="search-result" id="reg-list"></div>
       <div class="label">목록에 없나요? 직접 등록</div>
       <div class="row">
         <input type="text" id="store-free-name" placeholder="음식점명" style="flex:2;">
@@ -1550,6 +1555,7 @@ function openStoreModal() {
   document.getElementById('store-free-dong').value = '';
   live.token = ''; live.items = []; live.status = 'idle'; liveSeq++;  // 이전 검색 상태 초기화
   renderStoreSearch('');
+  fetchRegisteredList();  // 우리 지역 "밥장부 받는 음식점" 목록(세션 캐시)
   document.getElementById('modal-store').classList.add('show');
   setTimeout(() => document.getElementById('store-search').focus(), 80);
 }
@@ -1647,6 +1653,93 @@ async function fetchLiveStores(token) {
   liveCache.set(token, out);
   return out;
 }
+/* ── 네이버 지도 확인 링크(참고용) ──
+   스킴·호스트 고정 + encodeURIComponent 값 인코딩이라 가게 이름에 어떤 문자가 와도 링크 주입이 안 된다.
+   행 클릭(등록)과 겹치지 않게 stopPropagation. */
+function naverMapUrl(name, where) {
+  const q = (String(where || '').trim() + ' ' + String(name || '').trim()).trim();
+  return q ? 'https://map.naver.com/p/search/' + encodeURIComponent(q) : '';
+}
+function naverLinkEl(name, where) {
+  const u = naverMapUrl(name, where);
+  if (!u) return null;
+  const a = document.createElement('a');
+  a.className = 'sr-map'; a.textContent = '지도';
+  a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.title = '네이버 지도에서 확인(참고용)';
+  a.addEventListener('click', e => e.stopPropagation());
+  return a;
+}
+
+/* ── 우리 지역의 "밥장부 받는(등록된)" 음식점 목록 ──
+   중계 서버 /api/registered-list?sido=&sigungu= — 공개 정보만(이름·지역) 반환된다.
+   시·도를 추측하지 않는 것이 원칙(전국에 같은 이름 구가 있어 오매칭 위험 — 본체와 같은 원칙).
+   설정이 "광진구"처럼 구 이름만이어도, 서울에만 있는 구 이름이면 서울로 확정할 수 있다. */
+const SEOUL_GUS = ['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
+const AMBIGUOUS_GUS = ['중구', '강서구']; // 다른 광역시에도 있는 이름 — 시·도 없이는 확정하지 않는다
+function resolveSidoSigungu() {
+  const t = regionTokens(); // "서울"→"서울특별시" 확장 포함
+  if (!t.length) return null;
+  if (t.length >= 2 && /(특별시|광역시|특별자치시|특별자치도|도)$/.test(t[0]))
+    return { sido: t[0], sigungu: t.slice(1).join(' ') };
+  if (t.length === 1 && SEOUL_GUS.includes(t[0]) && !AMBIGUOUS_GUS.includes(t[0]))
+    return { sido: '서울특별시', sigungu: t[0] };
+  return null;
+}
+const regList = { status: 'idle', items: [], key: '' };
+function registeredIds() {
+  const s = new Set();
+  for (const x of regList.items) if (x.restaurant_id) s.add(String(x.restaurant_id));
+  return s;
+}
+async function fetchRegisteredList() {
+  const loc = resolveSidoSigungu();
+  if (!loc) { regList.status = 'no-sido'; regList.items = []; renderRegList(); return; }
+  const key = loc.sido + '|' + loc.sigungu;
+  if (regList.key === key && regList.status === 'ok') { renderRegList(); return; }
+  regList.status = 'loading'; regList.key = key; renderRegList();
+  try {
+    const res = await fetch(RELAY_BASE + '/api/registered-list?sido=' + encodeURIComponent(loc.sido) + '&sigungu=' + encodeURIComponent(loc.sigungu));
+    const j = await res.json();
+    if (!res.ok || !j || !Array.isArray(j.restaurants)) throw new Error((j && j.error) || 'HTTP ' + res.status);
+    regList.items = j.restaurants.slice(0, 200);
+    regList.status = 'ok';
+  } catch (_) {
+    regList.items = []; regList.status = 'error';
+  }
+  renderRegList();
+  renderStoreSearch(document.getElementById('store-search').value); // 검색 결과의 "밥장부" 배지 갱신
+}
+function renderRegList() {
+  const wrap = document.getElementById('reg-list');
+  wrap.innerHTML = '';
+  const msg = t => { const d = document.createElement('div'); d.className = 'sr-status'; d.textContent = t; wrap.appendChild(d); };
+  if (regList.status === 'no-sido') { msg('지역을 "부산 해운대구"처럼 시·도와 함께 설정하면 이 목록을 보여드려요. (관리 > 지역 변경)'); return; }
+  if (regList.status === 'loading') { msg('밥장부 받는 음식점을 찾는 중…'); return; }
+  if (regList.status === 'error') { msg('목록을 불러오지 못했어요(오프라인?). 위 검색은 그대로 쓸 수 있어요.'); return; }
+  if (!regList.items.length) { msg('아직 이 지역에 밥장부로 등록한 음식점이 없어요.'); return; }
+  for (const x of regList.items) {
+    const name = safeText(x.restaurant_name, LIMIT.name);
+    if (!name) continue;
+    const done = !!findStoreByName(name);
+    const div = document.createElement('div');
+    div.className = 'sr-item' + (done ? ' registered' : '');
+    const b = document.createElement('b'); b.textContent = name; div.appendChild(b);
+    const dong = document.createElement('span'); dong.className = 'sr-dong';
+    dong.textContent = safeText(x.district, LIMIT.name); div.appendChild(dong);
+    if (done) { const t = document.createElement('span'); t.style.fontSize = '12px'; t.textContent = ' ✔ 등록됨'; div.appendChild(t); }
+    const map = naverLinkEl(name, x.district); if (map) div.appendChild(map);
+    div.addEventListener('click', () => {
+      if (done) { toast('이미 등록된 음식점이에요'); return; }
+      addStore(name, '', '검색', x.restaurant_id ? { restaurantId: String(x.restaurant_id) } : null);
+      document.getElementById('modal-store').classList.remove('show');
+      refreshCurrent();
+      toast('「' + name + '」 등록 완료');
+    });
+    wrap.appendChild(div);
+  }
+}
+
 function triggerLiveSearch(q) {
   const tokens = q.trim().split(/\s+/).filter(Boolean);
   // API 질의 토큰: 초성이 아닌 가장 긴 어절(2자 이상). 없으면(초성만 등) 조회 생략.
@@ -1753,12 +1846,19 @@ function renderStoreSearch(q) {
     }
     return;
   }
+  const regIds = registeredIds();   // "밥장부 등록" 배지 — 지역 등록 목록(세션 캐시)과 대조
   for (const { s, done } of list) {
     const div = document.createElement('div');
     div.className = 'sr-item' + (done ? ' registered' : '');
     div.innerHTML = '<b></b><span class="sr-dong"></span>' + (done ? ' <span style="font-size:12px;">✔ 등록됨</span>' : '') + '<span class="sr-addr"></span>';
     div.querySelector('b').textContent = s.name;
     div.querySelector('.sr-dong').textContent = s.dong || '';
+    if (s.restaurantId && regIds.has(String(s.restaurantId))) {
+      const bj = document.createElement('span'); bj.className = 'sr-bapjang'; bj.textContent = '밥장부 받음';
+      div.querySelector('.sr-dong').after(bj);
+    }
+    const map = naverLinkEl(s.name, s.address ? s.address.split(/\s+/).slice(0, 3).join(' ') : (db.settings.region || '') + ' ' + (s.dong || ''));
+    if (map) div.querySelector('b').before(map);
     if (s.address) div.querySelector('.sr-addr').textContent = s.address;
     div.addEventListener('click', () => {
       if (done) { toast('이미 등록된 음식점이에요'); return; }

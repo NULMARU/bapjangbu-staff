@@ -29,6 +29,13 @@
   (그 우편번호에 있는 가게 목록이므로). 이름 검색 경로는 그대로 두었으니 상대가 고치면 자동 복구된다.
   근거·재확인 절차는 본체 리포 `server/PROTOCOL.md §7.4`. 확인: `curl "…/api/restaurants?q=김밥"` 이 0건이 아니면 복구.
 - 검색 선택 등록 시 `restaurantId`(LOCALDATA 관리번호)를 저장 — 밥장부 본체와 같은 ID 체계(향후 연계 대비)
+- **우리 지역의 밥장부 음식점 목록(2026-08-09)**: 등록 모달에 `GET /api/registered-list?sido=&sigungu=` 결과를
+  표시(공개 정보만 — 이름·지역). 탭 한 번에 restaurantId까지 등록. 검색 결과에는 이 목록과 대조해
+  **「밥장부 받음」 배지**를 붙인다(별도 API 호출 없음 — 세션 캐시 재사용). **시·도는 추측하지 않는다** —
+  설정이 구 이름뿐이면 서울에만 있는 구만 서울로 확정(`SEOUL_GUS`), 중구·강서구(전국 중복)는 안내만.
+- **네이버 지도 링크**: 검색 결과·등록 목록 행에 "지도"(`naverMapUrl` — 스킴 고정+encodeURIComponent,
+  새 탭+noopener, 행 클릭과 분리 stopPropagation). 참고용이며 이름은 safeText 정화 후 링크에 실린다.
+  검증: `harness/registered.e2e.mjs`(14검사).
 
 ## 데이터 구조 (localStorage 키: bapjangbu_staff_v1)
 - 설정: { region }
