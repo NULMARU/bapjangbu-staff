@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- GitHub Pages는 응답 헤더를 설정할 수 없으므로 CSP를 meta로 선언한다.
      외부 스크립트·프레임·폼 전송을 금지하고, 통신은 밥장부 중계 서버로만 허용. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://prepaid-relay.sulsul-plus.workers.dev; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://prepaid-relay.sulsul-plus.workers.dev https://app.bapjangbu.com; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1e2c63">
 <meta name="description" content="음식점 선금·사용액을 내 폰에서 간편하게 기록하는 밥장부 직원용 앱">
@@ -18,9 +18,10 @@
 <title>밥장부 직원용</title>
 <style>
   /* =====================================================
-     밥장부 직원용 — 시각 언어 "별이 빛나는 밥상"
-     고흐의 밤하늘 소용돌이 위에 한지 바탕과 먹선을 얹는다.
-     하늘(청)은 한 곳에만 쓰고, 나머지는 한지·먹으로 조용하게.
+     밥장부 직원용 — 시각 언어 "수묵의 밥상"(2026-08 개편)
+     홈 상단은 은은한 동양 수묵화 — 담묵의 먼 산과 안개, 달, 기와 마을,
+     노송 한 그루, 낙관 한 점. 먹의 농담으로만 그리고 채색은 절제한다.
+     하늘(청)은 버튼·강조에만 남기고, 바탕은 한지·먹으로 조용하게.
      모든 장식은 인라인 CSS/SVG — 외부 요청 0건.
   ===================================================== */
   :root {
@@ -185,39 +186,35 @@
   #screen-setup h1 { text-align: center; font-size: 27px; }
   #screen-setup .sub { text-align: center; }
 
-  /* ===== ① 밤하늘 카드 (이 앱의 유일한 큰 목소리) ===== */
+  /* ===== ① 수묵화 카드 (이 앱의 유일한 큰 목소리 — 은은하게) ===== */
   .sky-card {
     position: relative; overflow: hidden; padding: 0;
     aspect-ratio: 480 / 210;
-    border: 1px solid var(--indigo-deep);
-    background: var(--indigo-deep);
-    box-shadow: 0 6px 20px rgba(11,18,48,.3);
+    border: 1px solid var(--paper-edge);
+    background: #f4eedf;
+    box-shadow: 0 6px 18px rgba(80,66,40,.14);
   }
   .sky-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .sky-body { position: absolute; inset: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: flex-end; }
   .sky-card .t-label {
-    font-size: 11px; letter-spacing: .13em; color: #d5ddf2;
-    text-shadow: 0 1px 3px rgba(7,12,36,.9);
+    font-size: 11px; letter-spacing: .13em; color: #5f594a;
+    text-shadow: 0 1px 2px rgba(247,242,230,.9);
   }
   .sky-card .t-amount {
     font-family: var(--serif); font-size: clamp(28px, 9.2vw, 40px); line-height: 1.15; margin-top: 2px;
-    color: var(--gold); font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 10px rgba(7,12,36,.95), 0 0 1px rgba(7,12,36,.9);
+    color: var(--ink); font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 8px rgba(247,242,230,.95), 0 0 1px rgba(247,242,230,.9);
   }
   .sky-card .t-region {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12px; color: #dfe6f8; margin-top: 8px;
-    text-shadow: 0 1px 3px rgba(7,12,36,.9);
+    font-size: 12px; color: #5f594a; margin-top: 8px;
+    text-shadow: 0 1px 2px rgba(247,242,230,.9);
   }
   .sky-card .t-region .i { width: 14px; height: 14px; }
-  /* 붓이 흐르는 결 — 아주 느리게 */
+  /* 붓이 흐르는 결(안개·물기) — 아주 느리게 */
   .swirl-flow { stroke-dasharray: 26 300; animation: flow 26s linear infinite; }
   .swirl-flow.b { animation-duration: 34s; animation-direction: reverse; }
   @keyframes flow { to { stroke-dashoffset: -652; } }
-  .twinkle { animation: tw 4.5s ease-in-out infinite; }
-  .twinkle.b { animation-duration: 6.5s; animation-delay: -2s; }
-  .twinkle.c { animation-duration: 5.5s; animation-delay: -3.4s; }
-  @keyframes tw { 0%,100% { opacity: .95; } 50% { opacity: .35; } }
 
   /* ===== 자연어 입력 ===== */
   .nl-box textarea {
@@ -522,69 +519,70 @@
   <!-- ① 홈(현황) -->
   <section class="screen" id="screen-home">
     <div class="card sky-card">
-      <!-- 이 앱의 유일한 큰 목소리: 고흐의 소용돌이 하늘 아래 기와 마을(김홍도의 무대).
-           원작 이미지는 쓰지 않고 전부 직접 그린 오마주다. -->
+      <!-- 이 앱의 유일한 큰 목소리: 은은한 수묵화 — 담묵의 먼 산과 안개, 달, 기와 마을, 노송, 낙관.
+           원작 이미지는 쓰지 않고 전부 직접 그린 것이며, 먹의 농담(진하고 옅음)으로만 그린다. -->
       <svg class="sky-art" viewBox="0 0 480 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#060a1c"/><stop offset=".45" stop-color="#16265e"/><stop offset="1" stop-color="#2b4291"/>
+          <linearGradient id="paper-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7f2e5"/><stop offset=".6" stop-color="#f3ecdb"/><stop offset="1" stop-color="#ede4d0"/>
           </linearGradient>
           <linearGradient id="scrim-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#04081a" stop-opacity="0"/><stop offset=".22" stop-color="#04081a" stop-opacity=".32"/><stop offset=".5" stop-color="#04081a" stop-opacity=".74"/><stop offset="1" stop-color="#04081a" stop-opacity=".8"/>
+            <stop offset="0" stop-color="#f5efe0" stop-opacity="0"/><stop offset=".45" stop-color="#f5efe0" stop-opacity=".34"/><stop offset="1" stop-color="#f5efe0" stop-opacity=".6"/>
           </linearGradient>
           <radialGradient id="moon-g">
-            <stop offset="0" stop-color="#fff0bd"/><stop offset=".72" stop-color="#f2c14e"/><stop offset="1" stop-color="#f2c14e" stop-opacity=".1"/>
+            <stop offset="0" stop-color="#f6efdc"/><stop offset=".75" stop-color="#efe6cd"/><stop offset="1" stop-color="#efe6cd" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <rect width="480" height="210" fill="url(#sky-g)"/>
+        <rect width="480" height="210" fill="url(#paper-g)"/>
 
-        <!-- 임파스토 붓질: 굵은 결 위에 밝은 결을 겹쳐 얹는다.
-             밤하늘의 물결이 왼쪽에서 솟아 소용돌이로 감겼다가 달을 향해 흘러간다. -->
+        <!-- 먼 산: 담묵을 세 겹 — 멀수록 옅게(삼원법의 평원) -->
+        <path d="M-20 118Q46 74 108 100T232 88T352 102T520 90L520 210-20 210Z" fill="#b6ad99" opacity=".22"/>
+        <path d="M-20 136Q70 92 160 122T332 108T520 128L520 210-20 210Z" fill="#9a9078" opacity=".26"/>
+        <path d="M150 128Q210 96 268 118T392 112T520 134L520 210 150 210Z" fill="#7d745e" opacity=".22"/>
+        <!-- 산허리 안개: 종이색으로 걷어낸다 -->
+        <path d="M-20 126Q120 116 250 128T520 122L520 156Q300 142 160 152T-20 150Z" fill="#f6f0e1" opacity=".7"/>
+        <path d="M60 148Q220 138 400 150L400 172Q240 160 60 168Z" fill="#f6f0e1" opacity=".5"/>
+
+        <!-- 달: 담묵 달무리 -->
+        <circle cx="404" cy="42" r="26" fill="url(#moon-g)" opacity=".8"/>
+        <circle cx="404" cy="42" r="14" fill="#f4edd8"/>
+        <circle cx="404" cy="42" r="14" fill="none" stroke="#d3cab2" stroke-width="1"/>
+        <circle cx="404" cy="42" r="20.5" fill="none" stroke="#cdc4ab" stroke-width="1" opacity=".45"/>
+
+        <!-- 붓 결: 안개가 아주 느리게 흐른다(은은한 움직임 한 가지만 남김) -->
         <g fill="none" stroke-linecap="round">
-          <path d="M-40 78C20 26 110 8 176 24c38 9 46 44 16 52-22 6-38-14-24-22 10-5 20 4 14 12" stroke="#3f62c4" stroke-width="9" opacity=".92"/>
-          <path d="M-40 96C26 44 116 26 186 42c40 9 48 42 20 50" stroke="#2f4a9e" stroke-width="14" opacity=".55"/>
-          <path d="M-40 60C24 10 112-6 180 12" stroke="#9db6f5" stroke-width="2.4" opacity=".7" class="swirl-flow"/>
-          <path d="M-40 88C24 38 114 20 184 36" stroke="#c9d8ff" stroke-width="1.6" opacity=".5" class="swirl-flow b"/>
-          <path d="M206 52c46-24 116-30 166-8" stroke="#3f62c4" stroke-width="7" opacity=".7"/>
-          <path d="M210 40c46-22 112-27 160-8" stroke="#8fabf2" stroke-width="1.8" opacity=".55" class="swirl-flow"/>
-          <path d="M336 92c26-16 58-8 64 12 4 14-8 24-17 18-7-5-5-15 4-15" stroke="#3f62c4" stroke-width="5.5" opacity=".6"/>
-          <path d="M-30 140C80 108 178 162 282 132 366 108 428 142 510 120" stroke="#2f4a9e" stroke-width="16" opacity=".55"/>
-          <path d="M-20 168C86 146 176 184 300 160 380 144 430 166 500 152" stroke="#4a68b8" stroke-width="3" opacity=".36"/>
+          <path d="M-40 78C40 52 150 44 240 58" stroke="#a89f88" stroke-width="1.4" opacity=".3" class="swirl-flow"/>
+          <path d="M-40 96C60 74 170 68 262 80" stroke="#b8af97" stroke-width="1" opacity=".24" class="swirl-flow b"/>
         </g>
 
-        <!-- 별: 치자빛 점과 무리 -->
-        <g fill="#f2c14e">
-          <circle cx="64" cy="30" r="3.4" class="twinkle"/><circle cx="64" cy="30" r="8" fill="none" stroke="#f2c14e" stroke-width="1" opacity=".3"/>
-          <circle cx="128" cy="62" r="2.4" class="twinkle b"/>
-          <circle cx="236" cy="34" r="4" class="twinkle c"/><circle cx="236" cy="34" r="9.5" fill="none" stroke="#f2c14e" stroke-width="1" opacity=".28"/>
-          <circle cx="286" cy="96" r="2.2" class="twinkle b"/>
-          <circle cx="196" cy="126" r="1.9" class="twinkle"/>
-          <circle cx="452" cy="118" r="2.6" class="twinkle c"/>
-        </g>
-
-        <!-- 달: 고흐의 무리진 달 -->
-        <circle cx="408" cy="36" r="30" fill="url(#moon-g)" opacity=".36"/>
-        <circle cx="408" cy="36" r="15" fill="#ffe9a8"/>
-        <circle cx="408" cy="36" r="21.5" fill="none" stroke="#f2c14e" stroke-width="1.3" opacity=".5"/>
-
-        <rect y="52" width="480" height="158" fill="url(#scrim-g)"/>
-
-        <!-- 기와 마을: 처마 끝이 살짝 들린 조선 지붕 -->
-        <g fill="#010308">
+        <!-- 기와 마을: 처마 끝이 살짝 들린 조선 지붕 — 담먹 실루엣 -->
+        <g fill="#443f33" opacity=".8">
           <path d="M-6 182Q8 198 40 174L96 174Q128 198 142 182L142 212-6 212Z"/>
           <path d="M128 190Q140 202 166 184L214 184Q240 202 252 190L252 212 128 212Z"/>
           <path d="M246 180Q262 198 300 172L370 172Q408 198 424 180L424 212 246 212Z"/>
         </g>
-        <!-- 처마 끝에 스치는 달빛 -->
-        <g fill="none" stroke="#8fabf2" stroke-linecap="round" opacity=".6">
+        <!-- 처마 윤곽: 짙은 먹으로 눌러 그은 선 -->
+        <g fill="none" stroke="#2a2619" stroke-linecap="round" opacity=".55">
           <path d="M-6 182Q8 198 40 174L96 174Q128 198 142 182" stroke-width="1.3"/>
           <path d="M128 190Q140 202 166 184L214 184Q240 202 252 190" stroke-width="1.2"/>
           <path d="M246 180Q262 198 300 172L370 172Q408 198 424 180" stroke-width="1.3"/>
-          <path d="M40 172h56M166 182h48M300 170h70" stroke-width="2.2" opacity=".8"/>
+          <path d="M40 172h56M166 182h48M300 170h70" stroke-width="2" opacity=".7"/>
         </g>
-        <!-- 고흐의 사이프러스이자 조선의 노송 — 지붕 너머 한 그루 -->
-        <path d="M436 212c-6-34 6-46 2-68-3-15 8-19 6-35 4 19 14 23 11 38-3 17 9 37 3 65Z" fill="#010308"/>
-        <path d="M434 132c-4-11 4-16 3-27" fill="none" stroke="#8fabf2" stroke-width="1.1" opacity=".45"/>
+        <!-- 노송 한 그루 — 줄기는 짙은 먹, 솔잎은 붓을 눕혀 찍은 점묵 -->
+        <path d="M436 212c-6-34 6-46 2-68-3-15 8-19 6-35 4 19 14 23 11 38-3 17 9 37 3 65Z" fill="#38332a" opacity=".9"/>
+        <path d="M434 132c-4-11 4-16 3-27" fill="none" stroke="#6d675a" stroke-width="1.1" opacity=".6"/>
+        <g fill="#4a4536" opacity=".55">
+          <ellipse cx="440" cy="104" rx="20" ry="7"/>
+          <ellipse cx="424" cy="118" rx="14" ry="5.5"/>
+          <ellipse cx="452" cy="122" rx="15" ry="5.5"/>
+        </g>
+        <!-- 낙관: 수묵화의 붉은 도장 한 점(유일한 채색 — 은은한 포인트) -->
+        <g transform="translate(18,16)" opacity=".72">
+          <rect width="15" height="15" rx="2.5" fill="#a8443a"/>
+          <path d="M3.5 4h8M3.5 7.5h8M3.5 11h5" stroke="#f6f0e2" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+
+        <rect y="52" width="480" height="158" fill="url(#scrim-g)"/>
       </svg>
       <div class="sky-body">
         <div class="t-label">전체 남은 선금</div>
@@ -694,8 +692,8 @@
   <div class="modal-bg" id="modal-store">
     <div class="modal">
       <h2>음식점 등록</h2>
-      <input type="search" id="store-search" placeholder="음식점명·동명·우편번호 5자리 (예: 불고기, 05021)" autocomplete="off" enterkeyhint="search">
-      <div class="sr-hint" id="store-search-hint">이름을 입력하면 실제 음식점을 찾아드려요 · 터치하면 바로 등록<br>데이터: 행정안전부 인허가 공공데이터(LOCALDATA)</div>
+      <input type="search" id="store-search" placeholder="음식점명, 지역명 (예: 불고기, 구의동)" autocomplete="off" enterkeyhint="search">
+      <div class="sr-hint" id="store-search-hint">음식점 이름이나 동네 이름(지역명)을 입력하면 실제 음식점을 찾아드려요 · 터치하면 바로 등록<br>데이터: 행정안전부 인허가 공공데이터(LOCALDATA)</div>
       <div class="search-result" id="store-search-result"></div>
       <div class="label" style="margin-top:14px;">우리 지역의 밥장부 음식점 — 눌러서 등록</div>
       <div class="search-result" id="reg-list"></div>
@@ -1554,6 +1552,7 @@ function openStoreModal() {
   document.getElementById('store-free-name').value = '';
   document.getElementById('store-free-dong').value = '';
   live.token = ''; live.items = []; live.status = 'idle'; liveSeq++;  // 이전 검색 상태 초기화
+  dongScan.seq++; dongScan.status = 'idle'; dongScan.key = ''; dongScan.items = [];  // 동네 순회도 초기화
   renderStoreSearch('');
   fetchRegisteredList();  // 우리 지역 "밥장부 받는 음식점" 목록(세션 캐시)
   document.getElementById('modal-store').classList.add('show');
@@ -1616,6 +1615,65 @@ function dongFromAddress(addr) { const m = (addr || '').match(/([가-힣]+동)(?
 
 // 검색어가 우편번호(숫자 5자리)인가 — 그렇다면 이름 대신 우편번호로 조회한다.
 function isZipQuery(t) { return /^\d{5}$/.test((t || '').trim()); }
+
+/* ── 지역명(동·읍·면·리) 검색 — 본체 앱 beta.36과 같은 원리 ──
+   검색어에 "구의동"처럼 동네 이름이 있으면, 정적 zipmap(본체 앱과 같은 출처에서 서빙)으로
+   그 동네의 우편번호 구역 목록을 얻어 /api/restaurants?zip= 을 구역별로 돌린다.
+   공공데이터가 한글 검색어를 못 받는 기간에도 동작하고, 시·도는 추측하지 않는다(resolveSidoSigungu).
+   호출량 보호: 사용자가 [동네 전체에서 찾기]를 눌러야 시작(타자마다 자동 실행 금지),
+   이름+동네를 함께 적었으면 찾는 즉시 멈춤, 표시 상한 200곳. */
+const ZIPMAP_BASE = 'https://app.bapjangbu.com/zipmap/';
+let zipmapIdx = null; const zipmapFiles = {};
+function dongQueryOf(t) {
+  if (isZipQuery(t)) return null;
+  const tok = (t || '').trim().split(/\s+/).filter(Boolean);
+  const dong = tok.find(x => x.length >= 2 && /[동읍면리가]$/.test(x) && !/[시도군구]$/.test(x)) || '';
+  if (!dong) return null;
+  const name = tok.find(x => x !== dong && x.length >= 2 && !/^[ㄱ-ㅎ]+$/.test(x)) || '';
+  return { dong, name, key: dong + '|' + name };
+}
+const dongScan = { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '', seq: 0 };
+async function zipsForDong(dong) {
+  const loc = resolveSidoSigungu();
+  if (!loc) return { msg: '지역을 "부산 해운대구"처럼 시·도와 함께 설정하면 동네 검색이 돼요. (관리 > 지역 변경)' };
+  if (!zipmapIdx) zipmapIdx = await (await fetch(ZIPMAP_BASE + 'index.json')).json();
+  const sido = ((zipmapIdx && zipmapIdx.sido) || []).find(s => s.name === loc.sido);
+  if (!sido) return { msg: '이 지역의 동네 자료를 찾지 못했어요.' };
+  if (!zipmapFiles[sido.slug]) zipmapFiles[sido.slug] = await (await fetch(ZIPMAP_BASE + encodeURIComponent(sido.slug) + '.json')).json();
+  const m = zipmapFiles[sido.slug][loc.sigungu] || {};
+  const zips = m[dong] || m[dong.replace(/\d+(?=동$)/, '')];
+  if (!zips || !zips.length) return { msg: '「' + dong + '」을(를) ' + loc.sigungu + '에서 찾지 못했어요. 동 이름을 확인해 주세요.' };
+  return { zips: zips.slice(), label: loc.sigungu + ' ' + dong };
+}
+async function runDongScan(dq) {
+  const seq = ++dongScan.seq;
+  dongScan.key = dq.key; dongScan.status = 'loading'; dongScan.items = []; dongScan.msg = '';
+  dongScan.done = 0; dongScan.total = 0; dongScan.label = dq.dong;
+  renderStoreSearch(document.getElementById('store-search').value);
+  let r;
+  try { r = await zipsForDong(dq.dong); } catch (_) { r = { msg: '동네 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; }
+  if (seq !== dongScan.seq) return;
+  if (!r.zips) { dongScan.status = 'msg'; dongScan.msg = r.msg; renderStoreSearch(document.getElementById('store-search').value); return; }
+  dongScan.label = r.label; dongScan.total = r.zips.length; dongScan.status = 'scanning';
+  renderStoreSearch(document.getElementById('store-search').value);
+  const zips = r.zips, seen = new Set();
+  while (zips.length) {
+    const batch = zips.splice(0, 3);
+    const rs = await Promise.all(batch.map(z => relayFetch(dq.name || '', '', z).catch(() => [])));
+    if (seq !== dongScan.seq) return;   // 검색어가 바뀌었거나 모달이 닫힘 — 조용히 중단
+    for (const rows of rs) for (const x of rows) {
+      const k = x.restaurant_id || x.name;
+      if (!x.name || seen.has(k)) continue; seen.add(k);
+      dongScan.items.push({ name: x.name, dong: dongFromAddress(x.address || ''), address: x.address || '', restaurantId: x.restaurant_id || '' });
+    }
+    dongScan.done += batch.length;
+    renderStoreSearch(document.getElementById('store-search').value);
+    if (dq.name && dongScan.items.length) break;   // 이름까지 준 검색은 찾는 즉시 멈춤
+    if (dongScan.items.length >= 200) break;       // 표시 상한(과다 DOM 방지)
+  }
+  dongScan.status = 'done';
+  renderStoreSearch(document.getElementById('store-search').value);
+}
 async function relayFetch(q, regionCode, zip) {
   const p = [];
   if (q) p.push('q=' + encodeURIComponent(q));
@@ -1767,7 +1825,10 @@ function renderStoreSearch(q) {
   // 우편번호(숫자 5자리) 검색은 "그 우편번호에 있는 가게 목록"이라 이름 점수를 매기지 않는다
   // (이름과 대조하면 "05021"이 가게 이름에 없어서 결과가 전부 걸러진다).
   const zipQ = isZipQuery(q);
-  const tokens = zipQ ? [] : q.split(/\s+/).map(normText).filter(Boolean);
+  // 지역명(동) 질의 — 동 이름은 가게 이름 점수에 넣지 않는다("구의동"이 상호에 없어서 전부 걸러지는 문제 방지).
+  const dq = dongQueryOf(q);
+  const dongActive = dq && dongScan.key === dq.key;   // 이 검색어로 동네 순회가 진행·완료됨
+  const tokens = zipQ ? [] : q.split(/\s+/).map(normText).filter(Boolean).filter(t => !dq || t !== normText(dq.dong));
 
   // 검색 풀: 실시간 결과 + 내가 등록한 곳. 실시간이 안 될 때(오프라인·초성만)는 내장 샘플로 폴백.
   const pool = [];
@@ -1778,10 +1839,13 @@ function renderStoreSearch(q) {
     poolSeen.add(key);
     pool.push({ s, kind });
   };
-  if (!zipQ) for (const st of db.stores) pushPool(st, 'mine');
+  // 동네 이름만 친 검색은 우편번호 검색과 같다("그 동네의 가게 목록") — 내 등록분·샘플을 섞지 않는다.
+  const dongOnly = !!(dq && !dq.name);
+  if (!zipQ && !dongOnly) for (const st of db.stores) pushPool(st, 'mine');
   if (live.status === 'ok') for (const s of live.items) pushPool(s, 'live');
+  if (dongActive) for (const s of dongScan.items) pushPool(s, 'live');   // 동네 순회로 찾은 실제 가게
   // 샘플은 실시간 검색이 불가능할 때만(오프라인 오류, 초성만 입력) — 로딩 중엔 섞지 않음(허위 등록 방지)
-  if (q && !zipQ && (live.status === 'error' || live.status === 'idle')) for (const s of SAMPLE_STORES) pushPool(s, 'sample');
+  if (q && !zipQ && !dongOnly && !dongActive && (live.status === 'error' || live.status === 'idle')) for (const s of SAMPLE_STORES) pushPool(s, 'sample');
 
   let list = pool.map(x => ({ ...x, score: tokens.length ? storeMatchScore(x.s, tokens) : 0 }))
     .filter(x => x.score >= 0)
@@ -1803,45 +1867,73 @@ function renderStoreSearch(q) {
     wrap.appendChild(st);
   }
 
+  // 지역명(동) 검색 상태 — 진행률·안내를 결과 영역 맨 위에 보여준다
+  const dongBusy = dongActive && (dongScan.status === 'loading' || dongScan.status === 'scanning');
+  if (dongBusy) {
+    const st = document.createElement('div');
+    st.className = 'sr-status';
+    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span></span>';
+    st.querySelector('span').textContent = '『' + (dongScan.label || dq.dong) + '』 동네 전체에서 찾는 중… ' + dongScan.done + '/' + (dongScan.total || '?') + ' 구역' + (dongScan.items.length ? ' · ' + dongScan.items.length + '곳 찾음' : '');
+    wrap.appendChild(st);
+  }
+  if (dongActive && dongScan.status === 'msg') {
+    const st = document.createElement('div');
+    st.className = 'sr-status';
+    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span></span>';
+    st.querySelector('span').textContent = dongScan.msg;
+    wrap.appendChild(st);
+  }
+  // [『구의동』 동네 전체에서 찾기] 버튼 — 타자마다 자동 실행하지 않고 사용자가 눌러 시작한다(호출량 보호).
+  if (dq && !dongActive && live.status !== 'loading' && (dongOnly || list.length === 0)) {
+    const btn = document.createElement('button');
+    btn.className = 'sr-quick-add';
+    btn.textContent = '『' + dq.dong + '』 동네 전체에서 ' + (dq.name ? '「' + dq.name + '」 찾기' : '음식점 찾기');
+    btn.addEventListener('click', () => runDongScan(dq));
+    wrap.appendChild(btn);
+  }
+
   if (!q && list.length === 0) {
     const st = document.createElement('div');
     st.className = 'sr-status';
-    st.textContent = '음식점 이름을 입력해 보세요 (예: 김밥, 불고기)';
+    st.textContent = '음식점 이름이나 동네 이름을 입력해 보세요 (예: 불고기, 구의동)';
     wrap.appendChild(st);
     return;
   }
   if (list.length === 0 && q) {
-    if (live.status !== 'loading') {
+    if (live.status !== 'loading' && !dongBusy) {
+      const quickName = zipQ ? '' : (dq ? dq.name : q);   // 동네 이름은 가게 이름이 아니다 — 그대로 등록 금지
+      const already = !!(quickName && findStoreByName(quickName));
       const empty = document.createElement('div');
       empty.className = 'empty';
       empty.style.padding = '16px 0 4px';
-      const already = !zipQ && !!findStoreByName(q);
-      empty.textContent = zipQ ? '그 우편번호에서 찾지 못했어요. 번호를 다시 확인해 주세요.' : '검색 결과가 없어요.';
-      wrap.appendChild(empty);
-      // 이름으로 못 찾았을 때: 공공데이터가 한글 검색어를 못 받는 기간이라 우편번호 경로를 안내한다.
-      if (!zipQ && !already) {
+      empty.textContent = zipQ ? '그 우편번호에서 찾지 못했어요. 번호를 다시 확인해 주세요.'
+        : (dongActive && dongScan.status === 'done') ? '『' + (dongScan.label || dq.dong) + '』 동네 전체를 살펴봤지만 찾지 못했어요.'
+        : '검색 결과가 없어요.';
+      if (!(dongActive && dongScan.status === 'msg') || zipQ) wrap.appendChild(empty);
+      // 이름으로 못 찾았을 때: 동네 이름(지역명)을 함께 넣는 길을 안내한다. 우편번호는 아는 경우의 지름길.
+      if (!zipQ && !dq && !already) {
         const hint = document.createElement('div');
         hint.className = 'sr-status';
-        hint.textContent = '이름으로 안 나오면 음식점 우편번호 5자리(예: 05021)를 넣어 보세요. 몰라도 괜찮아요 — 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.';
+        hint.textContent = '이름으로 안 나오면 동네 이름을 함께 넣어 보세요 (예: 구의동 또는 구의동 불고기). 몰라도 괜찮아요 — 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.';
         wrap.appendChild(hint);
       }
-      // 입력한 이름 그대로 원터치 등록 (재입력 불필요). 우편번호 검색에는 해당 없음.
-      if (!zipQ) {
+      // 입력한 이름 그대로 원터치 등록 (재입력 불필요). 우편번호·동네 이름 자체는 등록 대상이 아니다.
+      if (quickName) {
         if (!already) {
           const btn = document.createElement('button');
           btn.className = 'sr-quick-add';
-          btn.textContent = '「' + q + '」 이 이름으로 바로 등록';
+          btn.textContent = '「' + quickName + '」 이 이름으로 바로 등록';
           btn.addEventListener('click', () => {
-            addStore(q, '', '자유입력');
+            addStore(quickName, dq ? dq.dong : '', '자유입력');
             document.getElementById('modal-store').classList.remove('show');
             refreshCurrent();
-            toast('「' + q + '」 등록 완료');
+            toast('「' + quickName + '」 등록 완료');
           });
           wrap.appendChild(btn);
         } else {
-          empty.textContent = '「' + q + '」은(는) 이미 등록되어 있어요.';
+          empty.textContent = '「' + quickName + '」은(는) 이미 등록되어 있어요.';
         }
-        document.getElementById('store-free-name').value = q;
+        document.getElementById('store-free-name').value = quickName;
       }
     }
     return;
@@ -1873,6 +1965,9 @@ function renderStoreSearch(q) {
 document.getElementById('store-search').addEventListener('input', e => {
   clearTimeout(liveTimer);
   const v = e.target.value;
+  // 검색어가 바뀌어 진행 중인 동네 순회와 안 맞으면 그 순회를 중단한다(호출 낭비 방지)
+  const dq2 = dongQueryOf(v.trim());
+  if (dongScan.status !== 'idle' && (!dq2 || dq2.key !== dongScan.key)) { dongScan.seq++; dongScan.status = 'idle'; dongScan.key = ''; dongScan.items = []; }
   renderStoreSearch(v);                                   // 즉시: 로컬(등록분·캐시·샘플)
   liveTimer = setTimeout(() => triggerLiveSearch(v), 350); // 350ms 디바운스 후 실시간 조회
 });

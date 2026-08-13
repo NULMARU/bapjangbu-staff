@@ -68,7 +68,7 @@ ok(!seen.some(s => s.includes('zip=05021') && s.includes('q=')), '우편번호 �
 await page.fill('#store-search', '없는가게이름');
 await page.waitForTimeout(1200);
 const bodyTxt = await page.textContent('#store-search-result');
-ok(/우편번호 5자리/.test(bodyTxt), '이름으로 0건이면 우편번호 안내가 뜬다');
+ok(/동네 이름을 함께 넣어 보세요/.test(bodyTxt), '이름으로 0건이면 동네 이름(지역명) 안내가 뜬다');
 ok(/이 이름으로 바로 등록/.test(bodyTxt), '이름 그대로 등록하는 탈출구는 그대로 있다');
 
 // ③ 우편번호 검색이 0건일 때는 "이 이름으로 바로 등록"을 권하지 않는다(우편번호는 이름이 아니다)
