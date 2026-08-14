@@ -18,33 +18,33 @@
 <title>밥장부 직원용</title>
 <style>
   /* =====================================================
-     밥장부 직원용 — 시각 언어 "수묵의 밥상"(2026-08 개편)
-     홈 상단은 은은한 동양 수묵화 — 담묵의 먼 산과 안개, 달, 기와 마을,
-     노송 한 그루, 낙관 한 점. 먹의 농담으로만 그리고 채색은 절제한다.
-     하늘(청)은 버튼·강조에만 남기고, 바탕은 한지·먹으로 조용하게.
+     밥장부 직원용 — 시각 언어 "작은 갤러리"(2026-08-14 개편)
+     버터 옐로 벽에 크림색 매트 액자를 건 갤러리 무드(사용자 제공 레퍼런스).
+     파스텔 프린트의 색(세이지·테라코타·머스터드·코발트)을 절제해 쓰고,
+     제목은 세리프, 홈 상단은 "액자에 든 밥상 그림 + 갤러리 라벨"로.
      모든 장식은 인라인 CSS/SVG — 외부 요청 0건.
   ===================================================== */
   :root {
-    /* 오방색을 절제해 옮긴 팔레트 */
-    --paper:      #e9e2d2;   /* 한지 바탕 */
-    --paper-card: #fbf7ed;   /* 덧댄 한지 (카드) */
-    --paper-sunk: #e2dac6;   /* 눌린 한지 (토글 홈) */
-    --paper-edge: #d5c9b0;   /* 종이 결 */
-    --ink:        #191c24;   /* 먹 */
-    --ink-soft:   #5c5a52;   /* 묽은 먹 */
-    --indigo:     #1e2c63;   /* 쪽빛 (청) — 주조색 */
-    --indigo-deep:#0b1230;
-    --cobalt:     #3f62c4;
-    --gold:       #f2c14e;   /* 치자 (황) — 밤하늘 위에서만 */
+    /* 갤러리 파스텔 팔레트 */
+    --paper:      #f1dda4;   /* 버터 옐로 벽 */
+    --paper-card: #fffdf6;   /* 크림 매트 (카드) */
+    --paper-sunk: #e9d290;   /* 눌린 벽면 (토글 홈) */
+    --paper-edge: #d8bf83;   /* 프레임 결 */
+    --ink:        #292520;   /* 웜 차콜 */
+    --ink-soft:   #6b5f45;   /* 묽은 차콜 */
+    --indigo:     #3a362e;   /* 주조색 — 차콜(갤러리의 검정 타이포) */
+    --indigo-deep:#24211b;
+    --cobalt:     #5b7fc0;   /* 줄무늬 컵의 코발트 — 포커스·포인트 */
+    --gold:       #e2a638;   /* 머스터드 */
     --gold-ink:   #8a6412;
-    --jade:       #0f6a55;   /* 청록 — 충전 */
-    --dancheong:  #b22f2a;   /* 단청 적 — 사용 */
+    --jade:       #5c6d33;   /* 세이지 그린 — 충전 */
+    --dancheong:  #a94a28;   /* 테라코타 — 사용 */
     --radius: 16px;
     --tap: 48px;             /* 최소 터치 타겟 */
     --serif: "AppleMyungjo", "Apple SD Gothic Neo", "Nanum Myeongjo", Batang, "Batang", "Times New Roman", serif;
     --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     /* 한지 섬유결 — data URI (네트워크 요청 아님) */
-    --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.34'/%3E%3C/svg%3E");
+    --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.14'/%3E%3C/svg%3E");
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -74,7 +74,7 @@
     align-items: center; gap: 9px;
     padding: 10px 16px;
     padding-top: calc(10px + env(safe-area-inset-top, 0px));
-    background: linear-gradient(180deg, #fdfaf3 0%, var(--paper-card) 100%);
+    background: linear-gradient(180deg, #fffdf6 0%, var(--paper-card) 100%);
     border-bottom: 1px solid var(--paper-edge);
   }
   #appbar.show { display: flex; }
@@ -95,7 +95,7 @@
   #tabbar {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 480px; display: none;
-    background: linear-gradient(180deg, var(--paper-card) 0%, #f6f0e2 100%);
+    background: linear-gradient(180deg, var(--paper-card) 0%, #f8efd8 100%);
     border-top: 1px solid var(--paper-edge);
     padding-bottom: env(safe-area-inset-bottom);
     z-index: 50;
@@ -139,20 +139,20 @@
     border: none; border-radius: 13px;
     background: var(--indigo); color: #fdfaf3;
     font-family: var(--sans); font-size: 17px; font-weight: 700; letter-spacing: .01em; cursor: pointer;
-    box-shadow: 0 2px 0 rgba(11,18,48,.45);
+    box-shadow: 0 2px 0 rgba(36,33,27,.35);
     transition: transform .1s ease, background .12s ease;
   }
-  .btn:active { background: var(--indigo-deep); transform: translateY(1px); box-shadow: 0 1px 0 rgba(11,18,48,.45); }
+  .btn:active { background: var(--indigo-deep); transform: translateY(1px); box-shadow: 0 1px 0 rgba(36,33,27,.35); }
   .btn .i { width: 19px; height: 19px; vertical-align: -4px; margin-right: 6px; }
   .btn.ghost {
     background: var(--paper-card); background-image: var(--fiber);
     color: var(--indigo); border: 1.5px solid var(--indigo); box-shadow: none;
   }
-  .btn.ghost:active { background: #e7e9f4; }
+  .btn.ghost:active { background: #f2e8cd; }
   .btn.small { width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 14px; font-size: 14.5px; border-radius: 11px; }
   .btn.small .i { width: 17px; height: 17px; margin-right: 0; vertical-align: 0; }
-  .btn.danger { background: var(--dancheong); box-shadow: 0 2px 0 rgba(114,28,24,.5); }
-  .btn.danger:active { background: #8f2521; }
+  .btn.danger { background: var(--dancheong); box-shadow: 0 2px 0 rgba(122,49,22,.45); }
+  .btn.danger:active { background: #8c3a1e; }
   .btn.gray {
     background: var(--paper-card); background-image: var(--fiber);
     color: var(--ink-soft); border: 1.5px solid var(--paper-edge); box-shadow: none;
@@ -168,11 +168,11 @@
   }
   select {
     appearance: none; -webkit-appearance: none; padding-right: 38px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e2c63' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a362e' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 12px center; background-size: 17px;
   }
   input::placeholder, textarea::placeholder { color: #6f6a5b; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(30,44,99,.14); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(91,127,192,.25); }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
   .empty { text-align: center; color: var(--ink-soft); padding: 34px 0; font-size: 14px; line-height: 1.8; }
@@ -186,32 +186,30 @@
   #screen-setup h1 { text-align: center; font-size: 27px; }
   #screen-setup .sub { text-align: center; }
 
-  /* ===== ① 수묵화 카드 (이 앱의 유일한 큰 목소리 — 은은하게) ===== */
+  /* ===== ① 액자 카드 — 파스텔 프린트 + 갤러리 라벨 (이 앱의 유일한 큰 목소리) ===== */
   .sky-card {
     position: relative; overflow: hidden; padding: 0;
     aspect-ratio: 480 / 210;
-    border: 1px solid var(--paper-edge);
-    background: #f4eedf;
-    box-shadow: 0 6px 18px rgba(80,66,40,.14);
+    border: 1px solid #d9c493;
+    background: var(--paper-card);
+    box-shadow: 0 10px 22px rgba(122,96,44,.16), 0 2px 6px rgba(122,96,44,.1);
   }
   .sky-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .sky-body { position: absolute; inset: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+  /* 그림 아래의 흰 매트 = 갤러리 라벨 자리 */
+  .sky-body { position: absolute; inset: 0; padding: 0 22px 9px; display: flex; flex-direction: column; justify-content: flex-end; }
   .sky-card .t-label {
-    font-size: 11px; letter-spacing: .13em; color: #5f594a;
-    text-shadow: 0 1px 2px rgba(247,242,230,.9);
+    font-size: 10.5px; letter-spacing: .2em; color: var(--ink-soft); line-height: 1.3;
   }
   .sky-card .t-amount {
-    font-family: var(--serif); font-size: clamp(28px, 9.2vw, 40px); line-height: 1.15; margin-top: 2px;
+    font-family: var(--serif); font-size: clamp(22px, 7vw, 28px); line-height: 1.1; margin-top: 1px;
     color: var(--ink); font-variant-numeric: tabular-nums;
-    text-shadow: 0 1px 8px rgba(247,242,230,.95), 0 0 1px rgba(247,242,230,.9);
   }
   .sky-card .t-region {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12px; color: #5f594a; margin-top: 8px;
-    text-shadow: 0 1px 2px rgba(247,242,230,.9);
+    font-size: 11px; color: var(--ink-soft); margin-top: 3px; line-height: 1.3;
   }
-  .sky-card .t-region .i { width: 14px; height: 14px; }
-  /* 붓이 흐르는 결(안개·물기) — 아주 느리게 */
+  .sky-card .t-region .i { width: 13px; height: 13px; }
+  /* 밥그릇 김이 아주 느리게 오른다 */
   .swirl-flow { stroke-dasharray: 26 300; animation: flow 26s linear infinite; }
   .swirl-flow.b { animation-duration: 34s; animation-direction: reverse; }
   @keyframes flow { to { stroke-dashoffset: -652; } }
@@ -370,7 +368,7 @@
   .search-result .sr-item {
     padding: 13px 4px; border-bottom: 1px solid rgba(213,201,176,.7); cursor: pointer; font-size: 15px; min-height: var(--tap);
   }
-  .search-result .sr-item:active { background: #eef0f8; }
+  .search-result .sr-item:active { background: #f6ecd3; }
   .search-result .sr-item .sr-dong { color: var(--ink-soft); font-size: 13px; margin-left: 6px; }
   .search-result .sr-item.registered { color: var(--ink-soft); }
   .sr-hint { font-size: 12px; color: var(--ink-soft); margin-top: 8px; line-height: 1.6; }
@@ -379,13 +377,13 @@
   .sr-status .i { width: 16px; height: 16px; flex: none; }
   .sr-quick-add {
     width: 100%; min-height: var(--tap); margin-top: 12px; padding: 14px;
-    border: 1.5px dashed var(--indigo); border-radius: 12px;
-    background: #eef0f8; color: var(--indigo);
+    border: 1.5px dashed var(--dancheong); border-radius: 12px;
+    background: #fbf4e2; color: var(--dancheong);
     font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer;
   }
   /* 네이버 지도 확인 링크(행 오른쪽) + "밥장부 등록" 배지 */
   .sr-map { float: right; font-size: 12px; color: var(--indigo); text-decoration: underline; padding: 6px; margin: -6px -2px 0 6px; }
-  .sr-bapjang { display: inline-block; font-size: 11px; font-weight: 700; color: #1a7f43; background: #e7f8ee; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; }
+  .sr-bapjang { display: inline-block; font-size: 11px; font-weight: 700; color: #46521f; background: #eaeeda; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; }
 
   /* ===== 토스트 ===== */
   #toast {
@@ -468,18 +466,20 @@
     <path d="M20.4 4.8H8.9L2.6 12l6.3 7.2h11.5Z"/><path d="M12.4 9.6 17 14.4M17 9.6l-4.6 4.8"/>
   </symbol>
   <!-- 상표: 소용돌이 밤하늘 위에 기와 한 채 -->
+  <!-- 상표: 크림 원판 위 세이지 꽃잎·감빛 씨점·테라코타 밥그릇 — 갤러리 프린트의 축소판 -->
   <symbol id="i-mark" viewBox="0 0 48 48">
     <clipPath id="mark-clip"><circle cx="24" cy="24" r="23"/></clipPath>
-    <circle cx="24" cy="24" r="23" fill="#0b1230"/>
-    <path d="M2 30c9-14 24-19 33-11 6 5 4 14-3 15-6 1-9-5-6-9 2-3 7-2 7 2" fill="none" stroke="#3f62c4" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M4 34c9-13 22-18 30-11" fill="none" stroke="#7f9cf0" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
-    <circle cx="36" cy="13" r="5" fill="#f2c14e"/>
-    <circle cx="36" cy="13" r="8" fill="none" stroke="#f2c14e" stroke-width="1.1" opacity=".45"/>
-    <g clip-path="url(#mark-clip)" fill="#f2c14e">
-      <path d="M-2 45c4 1 6.5-1 8.5-3 1.8-1.8 3-2.8 5.5-2.8s3.7 1 5.5 2.8c2 2 4.5 4 8.5 3v7H-2Z"/>
-      <path d="M22 46.5c3 .8 5-.8 6.8-2.4 1.5-1.5 2.6-2.4 4.7-2.4s3.2.9 4.7 2.4c1.8 1.6 3.8 3.2 6.8 2.4V52H22Z" opacity=".78"/>
+    <circle cx="24" cy="24" r="23" fill="#f3ead4"/>
+    <g clip-path="url(#mark-clip)">
+      <ellipse cx="15" cy="15" rx="10" ry="6.5" transform="rotate(-20 15 15)" fill="#b7b78d"/>
+      <ellipse cx="31" cy="11" rx="8.5" ry="5.5" transform="rotate(14 31 11)" fill="#b7b78d"/>
+      <circle cx="23" cy="16" r="2.2" fill="#e08a3c"/>
+      <rect x="1" y="29" width="46" height="19" fill="#d2703f"/>
+      <path d="M15 29q9-6.5 18 0Z" fill="#fdf8ec"/>
+      <path d="M12 29h24q-1.5 9.5-7.5 11.5h-9Q13.5 38.5 12 29Z" fill="#fffdf6"/>
+      <rect x="21" y="41" width="6" height="2.6" rx="1.2" fill="#efe6cf"/>
     </g>
-    <circle cx="24" cy="24" r="23" fill="none" stroke="#f2c14e" stroke-width="1.6" opacity=".55"/>
+    <circle cx="24" cy="24" r="23" fill="none" stroke="#3a362e" stroke-width="1.8" opacity=".75"/>
   </symbol>
 </svg>
 
@@ -519,70 +519,56 @@
   <!-- ① 홈(현황) -->
   <section class="screen" id="screen-home">
     <div class="card sky-card">
-      <!-- 이 앱의 유일한 큰 목소리: 은은한 수묵화 — 담묵의 먼 산과 안개, 달, 기와 마을, 노송, 낙관.
-           원작 이미지는 쓰지 않고 전부 직접 그린 것이며, 먹의 농담(진하고 옅음)으로만 그린다. -->
+      <!-- 이 앱의 유일한 큰 목소리: 갤러리 벽에 걸린 파스텔 프린트 — 흰 매트 액자 속 "밥상 그림"
+           (세이지 꽃잎·머스터드 해·테라코타 식탁·김 오르는 밥그릇·코발트 줄무늬 컵),
+           그림 아래 흰 매트가 갤러리 라벨(전체 남은 선금)이 된다. 전부 직접 그린 인라인 SVG. -->
       <svg class="sky-art" viewBox="0 0 480 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="paper-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f7f2e5"/><stop offset=".6" stop-color="#f3ecdb"/><stop offset="1" stop-color="#ede4d0"/>
-          </linearGradient>
-          <linearGradient id="scrim-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f5efe0" stop-opacity="0"/><stop offset=".45" stop-color="#f5efe0" stop-opacity=".34"/><stop offset="1" stop-color="#f5efe0" stop-opacity=".6"/>
-          </linearGradient>
-          <radialGradient id="moon-g">
-            <stop offset="0" stop-color="#f6efdc"/><stop offset=".75" stop-color="#efe6cd"/><stop offset="1" stop-color="#efe6cd" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="480" height="210" fill="url(#paper-g)"/>
+        <!-- 흰 매트 + 안쪽 헤어라인 프레임 -->
+        <rect width="480" height="210" fill="#fffdf6"/>
+        <rect x="6.5" y="6.5" width="467" height="197" fill="none" stroke="#ecdfc0" stroke-width="1"/>
 
-        <!-- 먼 산: 담묵을 세 겹 — 멀수록 옅게(삼원법의 평원) -->
-        <path d="M-20 118Q46 74 108 100T232 88T352 102T520 90L520 210-20 210Z" fill="#b6ad99" opacity=".22"/>
-        <path d="M-20 136Q70 92 160 122T332 108T520 128L520 210-20 210Z" fill="#9a9078" opacity=".26"/>
-        <path d="M150 128Q210 96 268 118T392 112T520 134L520 210 150 210Z" fill="#7d745e" opacity=".22"/>
-        <!-- 산허리 안개: 종이색으로 걷어낸다 -->
-        <path d="M-20 126Q120 116 250 128T520 122L520 156Q300 142 160 152T-20 150Z" fill="#f6f0e1" opacity=".7"/>
-        <path d="M60 148Q220 138 400 150L400 172Q240 160 60 168Z" fill="#f6f0e1" opacity=".5"/>
+        <!-- 그림: 크림 바탕 -->
+        <rect x="14" y="14" width="452" height="96" fill="#f3ead4"/>
 
-        <!-- 달: 담묵 달무리 -->
-        <circle cx="404" cy="42" r="26" fill="url(#moon-g)" opacity=".8"/>
-        <circle cx="404" cy="42" r="14" fill="#f4edd8"/>
-        <circle cx="404" cy="42" r="14" fill="none" stroke="#d3cab2" stroke-width="1"/>
-        <circle cx="404" cy="42" r="20.5" fill="none" stroke="#cdc4ab" stroke-width="1" opacity=".45"/>
-
-        <!-- 붓 결: 안개가 아주 느리게 흐른다(은은한 움직임 한 가지만 남김) -->
-        <g fill="none" stroke-linecap="round">
-          <path d="M-40 78C40 52 150 44 240 58" stroke="#a89f88" stroke-width="1.4" opacity=".3" class="swirl-flow"/>
-          <path d="M-40 96C60 74 170 68 262 80" stroke="#b8af97" stroke-width="1" opacity=".24" class="swirl-flow b"/>
+        <!-- 세이지 꽃잎 무리 + 감빛 씨점 (레퍼런스 1번 프린트의 어휘) -->
+        <g fill="#b7b78d">
+          <ellipse cx="64" cy="42" rx="23" ry="14" transform="rotate(-24 64 42)"/>
+          <ellipse cx="108" cy="36" rx="22" ry="14" transform="rotate(14 108 36)"/>
+          <ellipse cx="92" cy="64" rx="24" ry="14" transform="rotate(-6 92 64)"/>
+          <ellipse cx="49" cy="74" rx="18" ry="11" transform="rotate(20 49 74)"/>
+          <ellipse cx="128" cy="76" rx="19" ry="11" transform="rotate(-18 128 76)"/>
+        </g>
+        <g fill="#e08a3c">
+          <circle cx="85" cy="52" r="3.6"/><circle cx="112" cy="70" r="3"/><circle cx="61" cy="62" r="2.8"/>
         </g>
 
-        <!-- 기와 마을: 처마 끝이 살짝 들린 조선 지붕 — 담먹 실루엣 -->
-        <g fill="#443f33" opacity=".8">
-          <path d="M-6 182Q8 198 40 174L96 174Q128 198 142 182L142 212-6 212Z"/>
-          <path d="M128 190Q140 202 166 184L214 184Q240 202 252 190L252 212 128 212Z"/>
-          <path d="M246 180Q262 198 300 172L370 172Q408 198 424 180L424 212 246 212Z"/>
-        </g>
-        <!-- 처마 윤곽: 짙은 먹으로 눌러 그은 선 -->
-        <g fill="none" stroke="#2a2619" stroke-linecap="round" opacity=".55">
-          <path d="M-6 182Q8 198 40 174L96 174Q128 198 142 182" stroke-width="1.3"/>
-          <path d="M128 190Q140 202 166 184L214 184Q240 202 252 190" stroke-width="1.2"/>
-          <path d="M246 180Q262 198 300 172L370 172Q408 198 424 180" stroke-width="1.3"/>
-          <path d="M40 172h56M166 182h48M300 170h70" stroke-width="2" opacity=".7"/>
-        </g>
-        <!-- 노송 한 그루 — 줄기는 짙은 먹, 솔잎은 붓을 눕혀 찍은 점묵 -->
-        <path d="M436 212c-6-34 6-46 2-68-3-15 8-19 6-35 4 19 14 23 11 38-3 17 9 37 3 65Z" fill="#38332a" opacity=".9"/>
-        <path d="M434 132c-4-11 4-16 3-27" fill="none" stroke="#6d675a" stroke-width="1.1" opacity=".6"/>
-        <g fill="#4a4536" opacity=".55">
-          <ellipse cx="440" cy="104" rx="20" ry="7"/>
-          <ellipse cx="424" cy="118" rx="14" ry="5.5"/>
-          <ellipse cx="452" cy="122" rx="15" ry="5.5"/>
-        </g>
-        <!-- 낙관: 수묵화의 붉은 도장 한 점(유일한 채색 — 은은한 포인트) -->
-        <g transform="translate(18,16)" opacity=".72">
-          <rect width="15" height="15" rx="2.5" fill="#a8443a"/>
-          <path d="M3.5 4h8M3.5 7.5h8M3.5 11h5" stroke="#f6f0e2" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- 머스터드 해 -->
+        <circle cx="330" cy="40" r="18" fill="#f0c975"/>
+        <circle cx="330" cy="40" r="18" fill="none" stroke="#e5b458" stroke-width="1.2" opacity=".6"/>
+
+        <!-- 테라코타 식탁 -->
+        <rect x="14" y="82" width="452" height="28" fill="#d2703f"/>
+        <rect x="14" y="82" width="452" height="2.5" fill="#b85c30" opacity=".7"/>
+
+        <!-- 김 오르는 밥그릇 -->
+        <path d="M280 82q25-16 50 0Z" fill="#fdf8ec"/>
+        <path d="M276 82h60q-2 17-14 20h-32q-12-3-14-20Z" fill="#fffdf6"/>
+        <path d="M278 88h56" stroke="#e4d8ba" stroke-width="1.4" fill="none"/>
+        <rect x="298" y="102" width="16" height="4.2" rx="2" fill="#efe6cf"/>
+        <g fill="none" stroke="#a9a190" stroke-width="1.6" stroke-linecap="round">
+          <path d="M296 74c-6-8 6-12 0-20" class="swirl-flow"/>
+          <path d="M316 76c6-9-5-13 1-22" class="swirl-flow b"/>
         </g>
 
-        <rect y="52" width="480" height="158" fill="url(#scrim-g)"/>
+        <!-- 코발트 줄무늬 컵 (레퍼런스 2번 프린트의 어휘) -->
+        <g transform="translate(388 47)">
+          <path d="M0 8h36q-1 18-10 24h-16q-9-6-10-24Z" fill="#fdf8ec"/>
+          <g stroke="#5b7fc0" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M8 11q1 13 6 17"/><path d="M18 10v20"/><path d="M28 11q-1 13-6 17"/>
+          </g>
+          <path d="M36 13q11 3 0 13" fill="none" stroke="#5b7fc0" stroke-width="3"/>
+          <ellipse cx="18" cy="35.5" rx="24" ry="4" fill="#f3ead4" stroke="#e0d2ae" stroke-width="1"/>
+        </g>
       </svg>
       <div class="sky-body">
         <div class="t-label">전체 남은 선금</div>
