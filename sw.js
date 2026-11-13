@@ -3,7 +3,10 @@
 // 중계 서버 API(다른 출처)는 절대 캐시하지 않고 항상 네트워크로 보낸다.
 // 캐시에는 "정상 응답(2xx) + 같은 출처(basic)"만 쓴다 — 배포 중 404가 한 번 나면
 // 오프라인 앱이 오류 페이지로 바뀌어 버리는 캐시 오염 사고를 막는다.
-const CACHE = 'bapjangbu-staff-v7';
+const CACHE = 'bapjangbu-staff-v8';
+// 앱 본체(HTML)는 네트워크를 먼저 기다리되, 느린 망(가게 지하·엘리베이터)에서 하염없이 기다리지 않게
+// 3.5초가 지나면 마지막 정상 캐시로 연다. 네트워크 응답이 늦게라도 오면 캐시는 그때 새것으로 바뀐다.
+const NAV_TIMEOUT_MS = 3500;
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 // 캐시에 담아도 되는 응답인가 — 정상 상태 + 같은 출처만 허용
@@ -35,13 +38,17 @@ self.addEventListener('fetch', e => {
 
   // 앱 본체(HTML)는 네트워크 우선 — 새 버전이 바로 반영되고, 오프라인이면 캐시로 실행
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
-    e.respondWith(
-      fetch(e.request).then(res => {
+    e.respondWith((async () => {
+      const cached = await caches.match('./index.html');
+      const net = fetch(e.request).then(res => {
         if (cacheable(res)) { putSafe('./index.html', res); return res; }
         // 배포 중 404 등 비정상 응답 — 캐시를 덮어쓰지 말고 마지막 정상 앱을 보여준다
-        return caches.match('./index.html').then(hit => hit || res);
-      }).catch(() => caches.match('./index.html'))
-    );
+        return cached || res;
+      });
+      if (!cached) return net;                                   // 캐시가 없으면 네트워크를 끝까지 기다린다
+      const slow = new Promise(r => setTimeout(() => r(cached), NAV_TIMEOUT_MS));
+      return Promise.race([net.catch(() => cached), slow]);
+    })());
     return;
   }
 

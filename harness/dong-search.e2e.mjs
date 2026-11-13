@@ -36,6 +36,8 @@ const ROWS = {
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
+// 외부 요청 차단 — 목으로 대신하지 않은 요청은 모두 끊는다(라이브 서버·zipmap에 닿지 않게). 아래 목 route가 먼저 잡는다.
+await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(String(u)), route => route.abort());
 const calls = [];
 await ctx.route('**/zipmap/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ v: 1, sido: [{ name: '서울특별시', slug: 'seoul', sigungu: ['광진구'] }] }) }));
 await ctx.route('**/zipmap/seoul.json', route => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ '광진구': { '구의동': GUUI_ZIPS } }) }));

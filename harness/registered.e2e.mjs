@@ -36,6 +36,8 @@ const ZIP_ROWS = [
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
+// 외부 요청 차단 — 목으로 대신하지 않은 요청은 모두 끊는다(라이브 서버·zipmap에 닿지 않게). 아래 목 route가 먼저 잡는다.
+await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(String(u)), route => route.abort());
 const regCalls = [];
 await ctx.route('**/api/registered-list**', route => {
   const u = new URL(route.request().url());

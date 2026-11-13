@@ -81,7 +81,7 @@
   #appbar .mark { width: 30px; height: 30px; flex: none; display: block; }
   #appbar .wordmark { font-family: var(--serif); font-size: 19px; letter-spacing: .04em; color: var(--indigo); }
   #appbar .rolemark {
-    font-size: 10px; letter-spacing: .22em; color: var(--ink-soft);
+    font-size: 12px; letter-spacing: .18em; color: var(--ink-soft);
     border: 1px solid var(--paper-edge); border-radius: 999px; padding: 3px 8px 3px 10px;
     margin-left: auto; white-space: nowrap;
   }
@@ -125,7 +125,7 @@
   /* 붓질 괘선이 붙은 소제목 */
   .label {
     display: flex; align-items: center; gap: 9px;
-    font-size: 11.5px; font-weight: 700; letter-spacing: .18em;
+    font-size: 12px; font-weight: 700; letter-spacing: .16em;
     color: var(--ink-soft); margin: 20px 0 8px;
   }
   .label::after {
@@ -184,7 +184,7 @@
   #screen-setup { justify-content: center; padding-bottom: 24px; }
   #screen-setup .seal { display: block; width: 96px; height: 96px; margin: 0 auto 10px; }
   #screen-setup h1 { text-align: center; font-size: 27px; }
-  #screen-setup .sub { text-align: center; }
+  #screen-setup .sub { text-align: center; font-size: 14px; }   /* 인적사항·폰 잠금 안내 — 14px 이상 */
 
   /* ===== ① 액자 카드 — 파스텔 프린트 + 갤러리 라벨 (이 앱의 유일한 큰 목소리) ===== */
   .sky-card {
@@ -196,9 +196,9 @@
   }
   .sky-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* 그림 아래의 흰 매트 = 갤러리 라벨 자리 */
-  .sky-body { position: absolute; inset: 0; padding: 0 22px 9px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .sky-body { position: absolute; inset: 0; padding: 0 22px 6px; display: flex; flex-direction: column; justify-content: flex-end; }
   .sky-card .t-label {
-    font-size: 10.5px; letter-spacing: .2em; color: var(--ink-soft); line-height: 1.3;
+    font-size: 12px; letter-spacing: .16em; color: var(--ink-soft); line-height: 1.2;
   }
   .sky-card .t-amount {
     font-family: var(--serif); font-size: clamp(22px, 7vw, 28px); line-height: 1.1; margin-top: 1px;
@@ -206,7 +206,7 @@
   }
   .sky-card .t-region {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 11px; color: var(--ink-soft); margin-top: 3px; line-height: 1.3;
+    font-size: 12px; color: var(--ink-soft); margin-top: 1px; line-height: 1.2;
   }
   .sky-card .t-region .i { width: 13px; height: 13px; }
   /* 밥그릇 김이 아주 느리게 오른다 */
@@ -239,7 +239,7 @@
     text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .store-card .s-bal.minus { color: var(--dancheong); }
-  .store-card .s-bal-label { font-size: 10px; letter-spacing: .04em; color: var(--ink-soft); text-align: right; }
+  .store-card .s-bal-label { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); text-align: right; }
   .store-card .sc-tx { display: none; margin-top: 14px; border-top: 1px solid var(--paper-edge); }
   .store-card.open .sc-tx { display: block; }
   .sc-tx .t-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid rgba(213,201,176,.6); font-size: 14px; }
@@ -338,7 +338,7 @@
   .tx-item .x-amount { font-size: 17px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tx-item .x-amount.charge { color: var(--jade); }
   .tx-item .x-amount.use { color: var(--dancheong); }
-  .tx-item .x-method { font-size: 11px; color: var(--ink-soft); text-align: right; margin-top: 3px; }
+  .tx-item .x-method { font-size: 12px; color: var(--ink-soft); text-align: right; margin-top: 3px; }
 
   .mgmt-list { font-size: 15px; }
   .mgmt-list .m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(213,201,176,.7); }
@@ -383,7 +383,7 @@
   }
   /* 네이버 지도 확인 링크(행 오른쪽) + "밥장부 등록" 배지 */
   .sr-map { float: right; font-size: 12px; color: var(--indigo); text-decoration: underline; padding: 6px; margin: -6px -2px 0 6px; }
-  .sr-bapjang { display: inline-block; font-size: 11px; font-weight: 700; color: #46521f; background: #eaeeda; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; }
+  .sr-bapjang { display: inline-block; font-size: 12px; font-weight: 700; color: #46521f; background: #eaeeda; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 1px; }
 
   /* ===== 토스트 ===== */
   #toast {
@@ -393,6 +393,26 @@
     border: 1px solid rgba(242,193,78,.4);
     box-shadow: 0 6px 20px rgba(11,18,48,.35);
   }
+
+  /* ===== 개인 기록 고지 · 알림 띠 · 앱 안 확인창 (beta.55) ===== */
+  .home-note { font-size: 13px; color: var(--ink-soft); margin: -4px 4px 12px; line-height: 1.55; word-break: keep-all; }
+  .privacy-note { font-size: 14px; line-height: 1.6; }
+  #app-banner:empty { display: none; }
+  #app-banner { padding: 10px 16px 0; }
+  .banner {
+    background: #fff4ec; border: 1.5px solid var(--dancheong); color: var(--ink);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; line-height: 1.6; word-break: keep-all;
+  }
+  .banner b { color: var(--dancheong); }
+  .banner.info { background: #fffdf6; border-color: var(--gold); }
+  .banner .row { margin-top: 8px; flex-wrap: wrap; }
+  .banner .row > * { flex: 1 1 auto; }
+  #modal-ask { z-index: 150; }
+  .ask-body p { font-size: 15px; line-height: 1.6; margin-bottom: 8px; word-break: keep-all; }
+  .ask-body p.warn { color: var(--dancheong); font-weight: 700; }
+  .ask-body p.sub2 { color: var(--ink-soft); font-size: 14px; }
+  .sr-sample { display: inline-block; font-size: 12px; color: var(--ink-soft); border: 1px solid var(--paper-edge); border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
+  .sr-scan-btn { margin-top: 8px; }
 
   /* ===== 접근성: 모션 최소화 ===== */
   @media (prefers-reduced-motion: reduce) {
@@ -488,6 +508,8 @@
   <span class="wordmark">밥장부</span>
   <span class="rolemark">직원용</span>
 </header>
+<!-- 저장 실패·읽지 못한 기록 보관 안내 (화면이 바뀌어도 맨 위에 남는다) -->
+<div id="app-banner" role="status" aria-live="polite"></div>
 
 
   <!-- ⓪ 최초 설정 -->
@@ -498,7 +520,7 @@
     <div class="card">
       <div class="label">이용 지역 (시·군·구)</div>
       <select id="setup-region">
-        <option value="광진구" selected>서울 광진구</option>
+        <option selected>서울 광진구</option>
         <option>서울 강남구</option><option>서울 강동구</option><option>서울 강북구</option>
         <option>서울 강서구</option><option>서울 관악구</option><option>서울 구로구</option>
         <option>서울 금천구</option><option>서울 노원구</option><option>서울 도봉구</option>
@@ -576,6 +598,8 @@
         <div class="t-region" id="home-region"></div>
       </div>
     </div>
+    <p class="home-note" id="home-note">내가 적은 개인 기록이에요 — 공식 잔액은 음식점 태블릿에서 확인하세요</p>
+    <div id="home-backup-reminder"></div>
 
     <div class="card nl-box">
       <textarea id="nl-input" placeholder="문장으로 입력해 보세요&#10;예) 강경불고기에 오늘 12000원 사용했어" enterkeyhint="done"></textarea>
@@ -585,7 +609,7 @@
         <button class="btn small ghost" id="btn-nl-voice"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><span class="v-label">말로 입력</span></button>
         <button class="btn small" id="btn-nl-parse">인식하기</button>
       </div>
-      <div class="nl-hint"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>「말로 입력」은 브라우저의 음성인식 기능을 씁니다 — 말한 내용이 브라우저 제조사(구글·애플 등) 서버로 전송될 수 있어요. 원치 않으면 키보드로 입력해 주세요.</span></div>
+      <div class="nl-hint privacy-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>「말로 입력」은 브라우저의 음성인식 기능을 씁니다 — 말한 내용이 브라우저 제조사(구글·애플 등) 서버로 전송될 수 있어요. 원치 않으면 키보드로 입력해 주세요.</span></div>
     </div>
 
     <div id="nl-confirm"></div>
@@ -663,8 +687,11 @@
         <button class="btn small gray" id="btn-change-region">지역 변경</button>
         <button class="btn small gray" id="btn-reset" style="color:var(--dancheong); border-color:var(--dancheong);">전체 초기화</button>
       </div>
-      <div class="nl-hint" style="margin-top:10px;">현재 지역: <span id="mgmt-region"></span> · 데이터는 이 기기에만 저장됩니다</div>
-      <div class="nl-hint"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>이 기록은 이 폰에만 저장되고 앱 자체 잠금은 없어요 — 폰을 빌려주면 그대로 보입니다. 폰 잠금화면을 꼭 사용하고, 폰을 바꿀 때는 백업 파일로 옮겨 주세요.</span></div>
+      <div class="nl-hint privacy-note" style="margin-top:10px;">현재 지역: <span id="mgmt-region"></span> · 데이터는 이 기기에만 저장됩니다</div>
+      <div id="mgmt-region-warn"></div>
+      <div class="nl-hint privacy-note" id="mgmt-backup-info"></div>
+      <div id="mgmt-rescue"></div>
+      <div class="nl-hint privacy-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>이 기록은 이 폰에만 저장되고 앱 자체 잠금은 없어요 — 폰을 빌려주면 그대로 보입니다. 폰 잠금화면을 꼭 사용하고, 폰을 바꿀 때는 백업 파일로 옮겨 주세요.</span></div>
     </div>
   </section>
 
@@ -710,6 +737,30 @@
       <button class="btn" id="btn-tx-save" style="margin-top:16px;">수정 저장</button>
       <button class="btn danger" id="btn-tx-delete" style="margin-top:8px;">삭제</button>
       <button class="btn gray" id="btn-tx-close" style="margin-top:8px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 지역 변경 모달 (기기 기본 팝업 대신 앱 안 선택창) -->
+  <div class="modal-bg" id="modal-region">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="region-title">
+      <h2 id="region-title">이용 지역 다시 고르기</h2>
+      <div id="region-guide" class="sr-hint" style="font-size:14px;margin-bottom:10px;"></div>
+      <select id="region-select"></select>
+      <div id="region-free-wrap" style="display:none; margin-top:8px;">
+        <input type="text" id="region-free" placeholder="예: 부산 중구, 경기 구리시">
+      </div>
+      <button class="btn" id="btn-region-save" style="margin-top:16px;">이 지역으로 바꾸기</button>
+      <button class="btn gray" id="btn-region-close" style="margin-top:8px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 앱 안 확인창 (window.confirm 대신 — 버튼 이름을 상황에 맞게 쓴다) -->
+  <div class="modal-bg" id="modal-ask">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+      <h2 id="ask-title"></h2>
+      <div class="ask-body" id="ask-body"></div>
+      <button class="btn" id="ask-ok" style="margin-top:8px;"></button>
+      <button class="btn gray" id="ask-cancel" style="margin-top:8px;"></button>
     </div>
   </div>
 
@@ -846,16 +897,120 @@ function sanitizeDB(data) {
   return { db: out, dropped };
 }
 
-function loadDB() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const clean = sanitizeDB(JSON.parse(raw));
-      if (clean) db = clean.db;
-    }
-  } catch (e) { /* 손상된 데이터는 무시하고 초기 상태로 시작 */ }
+/* ===== 읽지 못한 원본 보관 (beta.55) =====
+   예전에는 저장된 내용이 깨졌거나 일부 기록이 형식에 안 맞으면 조용히 버리고 빈 장부로 시작했다 —
+   다음 저장 한 번에 원래 기록이 영영 사라졌다. 이제 원본 문자열을 별도 키에 한 번 복사해 두고
+   맨 위 알림 띠로 알린다. 원본 키(bapjangbu_staff_v1)의 형식은 그대로다. */
+const RESCUE_KEY = STORAGE_KEY + '_rescue';
+const BACKUP_AT_KEY = STORAGE_KEY + '_backup_at';   // 마지막 백업 파일 내려받은 날(YYYY-MM-DD) — 기기 전용 보조 키
+const EMPTY_DB = () => ({ settings: { region: null }, stores: [], transactions: [] });
+const rescue = { active: false, kind: '', dropped: 0, raw: '', stored: false, dismissed: false };
+let writeLocked = false;   // 원본을 따로 보관하지 못했으면 덮어쓰기 전에 내려받게 한다
+let saveFailMsg = '';      // 마지막 저장 실패 안내(알림 띠)
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }
+
+// 원본 문자열을 rescue 키에 한 번만 복사한다. 이미 같은 내용이면 그대로, 다른 내용이 있으면 덮지 않는다.
+function keepRescue(raw, kind, dropped) {
+  rescue.active = true; rescue.kind = kind; rescue.dropped = dropped || 0; rescue.raw = raw; rescue.dismissed = false;
+  const prev = lsGet(RESCUE_KEY);
+  if (prev === raw) rescue.stored = true;
+  else if (prev === null) rescue.stored = lsSet(RESCUE_KEY, raw);
+  else rescue.stored = false;               // 예전 보관본이 있다 — 지우지 않고, 이번 원본은 파일로 받게 한다
+  writeLocked = !rescue.stored;             // 어디에도 따로 남기지 못했으면 덮어쓰기 금지
 }
-function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+function loadDB() {
+  const raw = lsGet(STORAGE_KEY);
+  if (!raw) { db = EMPTY_DB(); return; }
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch (_) { parsed = undefined; }
+  const clean = parsed === undefined ? null : sanitizeDB(parsed);
+  if (!clean) {                              // 통째로 읽지 못함 — 빈 장부로 시작하되 원본은 보관
+    keepRescue(raw, 'broken', 0);
+    db = EMPTY_DB();
+    return;
+  }
+  db = clean.db;
+  if (clean.dropped) keepRescue(raw, 'dropped', clean.dropped);
+}
+
+// 저장. snap(바꾸기 전 JSON)을 주면 실패 시 화면 상태도 되돌린다 — "저장 안 됐는데 화면엔 기록됨"을 막는다.
+function saveDB(snap) {
+  let okSave = false, why = '';
+  if (writeLocked) why = 'locked';
+  else {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); okSave = true; }
+    catch (e) { why = (e && (e.name === 'QuotaExceededError' || e.code === 22)) ? 'quota' : 'blocked'; }
+  }
+  if (okSave) { if (saveFailMsg) { saveFailMsg = ''; renderBanner(); } return true; }
+  if (typeof snap === 'string') { try { db = JSON.parse(snap); } catch (_) { /* 되돌리기 실패는 무시 */ } }
+  saveFailMsg = why === 'locked'
+    ? '기존 기록을 지키려고 저장을 멈췄어요. 아래 [읽지 못한 원본 내려받기]를 먼저 눌러 주세요.'
+    : why === 'quota'
+      ? '저장하지 못했어요 — 방금 내용은 기록되지 않았어요. 폰 저장 공간이 가득 찼어요. 백업 파일을 받아 두고 공간을 비운 뒤 다시 해 주세요.'
+      : '저장하지 못했어요 — 방금 내용은 기록되지 않았어요. 브라우저가 저장을 막고 있어요(사생활 보호 모드 등). 일반 모드에서 열어 주세요.';
+  renderBanner();
+  toast('저장하지 못했어요 — 기록되지 않았어요');
+  return false;
+}
+function snapDB() { return JSON.stringify(db); }
+
+function downloadText(text, filename) {
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // 바로 해제하면 일부 브라우저(특히 iOS)가 내려받기를 시작하기도 전에 주소가 사라진다 — 넉넉히 늦춘다
+  const url = a.href;
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function renderBanner() {
+  const el = document.getElementById('app-banner');
+  if (!el) return;
+  el.innerHTML = '';
+  const mk = (cls, text) => {
+    const d = document.createElement('div'); d.className = 'banner' + (cls ? ' ' + cls : '');
+    const p = document.createElement('div'); p.textContent = text; d.appendChild(p);
+    el.appendChild(d); return d;
+  };
+  if (saveFailMsg) {
+    const d = mk('save-fail', saveFailMsg);
+    d.id = 'banner-save-fail';
+    const row = document.createElement('div'); row.className = 'row';
+    const close = document.createElement('button'); close.className = 'btn small gray'; close.textContent = '닫기';
+    close.addEventListener('click', () => { saveFailMsg = ''; renderBanner(); });
+    row.appendChild(close); d.appendChild(row);
+  }
+  if (rescue.active && !rescue.dismissed) {
+    const msg = rescue.kind === 'broken'
+      ? '저장된 기록을 읽지 못했어요. 빈 장부로 시작하지만, 원래 내용은 ' + (rescue.stored ? '이 폰에 따로 보관했어요.' : '아직 따로 보관하지 못했어요 — 꼭 아래 버튼으로 내려받아 주세요.')
+      : '저장된 기록 중 ' + rescue.dropped + '건은 형식이 맞지 않아 읽지 못했어요. 원래 내용은 ' + (rescue.stored ? '이 폰에 따로 보관했어요.' : '아직 따로 보관하지 못했어요 — 아래 버튼으로 내려받아 주세요.');
+    const d = mk('', msg);
+    d.id = 'banner-rescue';
+    const row = document.createElement('div'); row.className = 'row';
+    const dl = document.createElement('button'); dl.className = 'btn small'; dl.textContent = '읽지 못한 원본 내려받기';
+    dl.addEventListener('click', () => {
+      downloadText(rescue.raw, '밥장부_읽지못한원본_' + todayStr() + '.json');
+      writeLocked = false;   // 원본이 파일로 남았으니 이제 저장해도 된다
+      if (saveFailMsg) saveFailMsg = '';
+      renderBanner();
+      toast('원본 파일을 내려받았어요');
+    });
+    row.appendChild(dl);
+    if (!writeLocked) {
+      const close = document.createElement('button'); close.className = 'btn small gray'; close.textContent = '닫기';
+      close.addEventListener('click', () => { rescue.dismissed = true; renderBanner(); });
+      row.appendChild(close);
+    }
+    d.appendChild(row);
+  }
+}
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function todayStr() {
@@ -863,6 +1018,30 @@ function todayStr() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function comma(n) { return Number(n).toLocaleString('ko-KR'); }
+function ymdOf(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+// 달력에 있는 날인가 — Date 왕복으로 확인한다(2월 30일·13월은 다른 날로 넘어가므로 거른다)
+function validYMD(y, m, d) {
+  if (!(y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  const dt = new Date(y, m - 1, d);
+  return (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) ? dt : null;
+}
+// 입력칸(type=date) 값 검사: 형식·달력·미래 금지
+function checkInputDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  if (!m || !validYMD(+m[1], +m[2], +m[3])) return '날짜를 다시 골라 주세요';
+  if (v > todayStr()) return '앞으로 올 날짜는 기록할 수 없어요';
+  return '';
+}
+// 금액 검사(모든 입력 경로 공통): 1원 이상 · 1억 원 이하 정수
+function checkAmount(n) {
+  if (!Number.isInteger(n) || n <= 0) return '금액을 확인해 주세요';
+  if (n > MAX_AMOUNT) return '금액은 1억 원(' + comma(MAX_AMOUNT) + '원)까지만 기록할 수 있어요';
+  return '';
+}
+// 하니스 전용 훅(localhost에서만 — 배포본에서는 무시)
+const E2E_HOOKS = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 /* ===== 잔액 계산 (파생값: 충전 합계 − 사용 합계) ===== */
 function storeBalance(storeId) {
@@ -884,7 +1063,59 @@ function lastUseDate(storeId) {
   return last;
 }
 function getStore(id) { return db.stores.find(s => s.id === id); }
-function findStoreByName(name) { return db.stores.find(s => s.name === name); }
+// 같은 가게가 이미 등록돼 있나 — 관리번호(restaurantId)가 둘 다 있으면 그것으로만,
+// 아니면 "이름|동"으로 본다. 같은 상호의 다른 지점(다른 동·다른 관리번호)은 따로 등록할 수 있다.
+function findDupStore(name, dong, restaurantId) {
+  const n = normText(safeText(name, LIMIT.name)), d = normText(safeText(dong, LIMIT.dong));
+  const rid = safeText(restaurantId, LIMIT.id);
+  return db.stores.find(s => {
+    if (rid && s.restaurantId) return s.restaurantId === rid;
+    return normText(s.name) === n && normText(s.dong) === d;
+  }) || null;
+}
+
+// 거래 목록이 바뀌면 어느 가게 잔액이 마이너스로 떨어지나 — 이미 마이너스였던 것은 더 나빠질 때만 센다
+function balanceMap(txs) {
+  const m = new Map();
+  for (const t of txs) m.set(t.storeId, (m.get(t.storeId) || 0) + (t.type === '충전' ? t.amount : -t.amount));
+  return m;
+}
+function negativeChanges(beforeTxs, afterTxs) {
+  const b = balanceMap(beforeTxs), a = balanceMap(afterTxs), out = [];
+  for (const s of db.stores) {
+    const before = b.get(s.id) || 0, after = a.get(s.id) || 0;
+    if (after < 0 && after < before) out.push({ store: s, before, after });
+  }
+  return out;
+}
+
+/* ===== 앱 안 확인창 (window.confirm 대신) ===== */
+let askResolve = null;
+function askConfirm(opt) {
+  return new Promise(resolve => {
+    if (askResolve) askResolve(false);
+    askResolve = resolve;
+    document.getElementById('ask-title').textContent = opt.title || '확인해 주세요';
+    const body = document.getElementById('ask-body');
+    body.innerHTML = '';
+    for (const l of (opt.lines || [])) {
+      const p = document.createElement('p');
+      if (typeof l === 'string') p.textContent = l;
+      else { p.textContent = l.text; if (l.cls) p.className = l.cls; }
+      body.appendChild(p);
+    }
+    const okB = document.getElementById('ask-ok');
+    okB.textContent = opt.ok || '확인';
+    okB.className = 'btn' + (opt.danger ? ' danger' : '');
+    document.getElementById('ask-cancel').textContent = opt.cancel || '취소';
+    document.getElementById('modal-ask').classList.add('show');
+  });
+}
+function closeAsk(v) {
+  document.getElementById('modal-ask').classList.remove('show');
+  const r = askResolve; askResolve = null;
+  if (r) r(v);
+}
 
 function addStore(name, dong, source, extra) {
   // 이름·동명은 사용자 입력이거나 공공데이터 응답이다 — 저장 전에 한 번 정화한다
@@ -899,9 +1130,167 @@ function addStore(name, dong, source, extra) {
   if (!s.name) return null;
   const rid = safeText(extra && extra.restaurantId, LIMIT.id);
   if (rid) s.restaurantId = rid;
+  const snap = snapDB();
   db.stores.push(s);
-  saveDB();
+  if (!saveDB(snap)) return null;   // 저장 실패 — 화면도 되돌렸다(안내는 saveDB가 띄움)
   return s;
+}
+// 등록 버튼 공통: 저장에 성공했을 때만 모달을 닫고 "등록 완료"라고 말한다
+function registerStore(name, dong, source, extra) {
+  if (findDupStore(name, dong, extra && extra.restaurantId)) { toast('이미 등록된 음식점이에요'); return false; }
+  const s = addStore(name, dong, source, extra);
+  if (!s) return false;
+  document.getElementById('modal-store').classList.remove('show');
+  refreshCurrent();
+  toast('「' + s.name + '」 등록 완료');
+  return true;
+}
+
+/* ── 금액: 숫자·한국어 말투 해석 (beta.55) ──
+   "1만2000원"·"1만 2천원"·"1.5만원"(=15,000)·"9천원"·"이만원"·"만오천원"·"삼만 오천원"·"12,000원"·"12000".
+   한글 숫자(일~구)는 바로 뒤가 단위(십·백·천·만)나 '원'일 때만 숫자로 본다 — '사용'의 '사', '오리'의 '오'는 숫자가 아니다.
+   한글로만 된 금액은 '원'으로 끝나야 한다("만리성"의 '만'은 금액이 아니다).
+   금액이 둘 이상이거나 숫자 조각이 남으면(예: "2명") 하나로 정하지 않는다 — 확인 카드가 "금액을 인식하지 못했어요"라고 알린다. */
+const KO_DIGIT = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '륙': 6, '칠': 7, '팔': 8, '구': 9 };
+const KO_SMALL_UNIT = { '십': 10, '백': 100, '천': 1000 };
+const NUM_UNIT = '십백천만';
+function isDigitCh(c) { return !!c && c >= '0' && c <= '9'; }
+function isHangulCh(c) { return !!c && c >= '가' && c <= '힣'; }
+// 만 아래 자리 해석: "2천500"·"오천"·"천오백"·"삼십"·"2000"·"1.5" → 수 (형식이 틀리면 NaN)
+function parseKoSmall(s) {
+  if (s === '') return 0;
+  if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+  let total = 0, lastUnit = Infinity, i = 0;
+  while (i < s.length) {
+    let coef = null;
+    const m = /^\d+(?:\.\d+)?/.exec(s.slice(i));
+    if (m) { coef = Number(m[0]); i += m[0].length; }
+    else if (KO_DIGIT[s[i]] !== undefined) { coef = KO_DIGIT[s[i]]; i++; }
+    if (i >= s.length) {                         // 끝자리 수: 앞 단위보다 작아야 한다("2천500")
+      if (coef === null || coef >= lastUnit) return NaN;
+      return total + coef;
+    }
+    const u = KO_SMALL_UNIT[s[i]];
+    if (!u || u >= lastUnit || coef === 0) return NaN;   // 단위는 큰 것부터 한 번씩
+    total += (coef === null ? 1 : coef) * u;
+    lastUnit = u; i++;
+  }
+  return total;
+}
+function parseKoAmountStr(raw) {
+  const s = raw.replace(/[\s,]/g, '').replace(/원$/, '');
+  if (!s || /만.*만/.test(s)) return null;
+  let n;
+  const k = s.indexOf('만');
+  if (k >= 0) {
+    const hi = k === 0 ? 1 : parseKoSmall(s.slice(0, k));
+    const lo = parseKoSmall(s.slice(k + 1));
+    if (!(hi > 0) || !(lo >= 0) || lo >= 10000) return null;
+    n = hi * 10000 + lo;
+  } else n = parseKoSmall(s);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const r = Math.round(n);
+  return Math.abs(n - r) < 1e-6 ? r : null;        // 1.5만=15,000은 되고, 9.5원은 안 된다
+}
+// 금액 덩어리가 시작될 수 있는 자리
+function amtStartAt(t, j) {
+  const c = t[j];
+  if (isDigitCh(c) || NUM_UNIT.includes(c)) return true;
+  return KO_DIGIT[c] !== undefined && !!t[j + 1] && (NUM_UNIT + '원').includes(t[j + 1]);
+}
+// 띄어쓰기 건너 이어지는 자리("삼만 오천원"·"1만 2천원"·"12000 원") — "12000 만석장"의 '만'은 잇지 않는다
+function amtContAt(t, k) {
+  const c = t[k], n = t[k + 1];
+  if (c === '원' || isDigitCh(c)) return true;
+  if (KO_DIGIT[c] !== undefined) return !!n && (NUM_UNIT + '원').includes(n);
+  if (NUM_UNIT.includes(c)) return !n || /\s/.test(n) || n === '원' || isDigitCh(n) || KO_DIGIT[n] !== undefined || NUM_UNIT.includes(n);
+  return false;
+}
+// 한글로만 된 금액 뒤에 올 수 있는 말(조사·동사) — "만원의행복"처럼 이름의 일부인 경우를 거른다
+const AMT_FOLLOW_OK = /^(?:$|[^가-힣]|을|를|이|가|은|는|도|씩|짜리|어치|정도|쯤|만큼|으로|로|에|사용|충전|결제|계산|썼|씀|썻|쓰|입금|넣|채웠|내고|냈|했|하고|요)/;
+function scanAmounts(t) {
+  const out = [];
+  let i = 0;
+  while (i < t.length) {
+    const hangulStart = !isDigitCh(t[i]);
+    if (!amtStartAt(t, i) || (hangulStart && i > 0 && (isHangulCh(t[i - 1]) || isDigitCh(t[i - 1])))) { i++; continue; }
+    let j = i, last = '';
+    while (j < t.length) {
+      const ch = t[j];
+      if (isDigitCh(ch) || NUM_UNIT.includes(ch)) { last = ch; j++; continue; }
+      if ((ch === ',' || ch === '.') && isDigitCh(last) && isDigitCh(t[j + 1])) { last = ch; j++; continue; }
+      if (KO_DIGIT[ch] !== undefined && t[j + 1] && (NUM_UNIT + '원').includes(t[j + 1])) { last = ch; j++; continue; }
+      if (ch === '원') { j++; break; }
+      if (/\s/.test(ch) && (isDigitCh(last) || NUM_UNIT.includes(last))) {
+        let k = j; while (k < t.length && /\s/.test(t[k])) k++;
+        if (k < t.length && amtContAt(t, k)) { j = k; continue; }
+      }
+      break;
+    }
+    const raw = t.slice(i, j);
+    const hasDigit = /\d/.test(raw), hasWon = /원$/.test(raw), hasUnit = /[십백천만]/.test(raw);
+    let value = null;
+    if (hasDigit) {
+      const bare = raw.replace(/[\s,]/g, '').replace(/원$/, '');
+      if (hasWon || hasUnit || /^\d{3,}$/.test(bare)) value = parseKoAmountStr(raw);
+      out.push({ start: i, end: j, raw, value });              // 숫자 조각은 금액이 아니어도 센다(모호함 판정)
+    } else if (hasWon && AMT_FOLLOW_OK.test(t.slice(j))) {
+      value = parseKoAmountStr(raw);
+      if (value !== null) out.push({ start: i, end: j, raw, value });
+    }
+    i = j > i ? j : i + 1;
+  }
+  return out;
+}
+function cutSpans(text, spans) {
+  let s = text;
+  for (const c of spans.slice().sort((a, b) => b.start - a.start)) s = s.slice(0, c.start) + ' ' + s.slice(c.end);
+  return s;
+}
+function extractNLAmount(text) {
+  const cands = scanAmounts(text);
+  const rest = cutSpans(text, cands);
+  if (cands.length === 1 && cands[0].value !== null) return { amount: cands[0].value, ambiguous: false, rest };
+  return { amount: null, ambiguous: cands.length > 0, rest };
+}
+
+/* ── 날짜: 말투 해석 (beta.55) ──
+   오늘·어제·그제(그저께)·그끄저께·이틀/사흘/나흘 전·N일 전·M월 D일·M/D·YYYY-MM-DD·YYYY년 M월 D일·N일(이번 달).
+   달력에 없는 날(2월 30일)·앞으로 올 날·알아듣지 못한 날짜 말(지난주·월요일 등)은 오늘로 두고 확인 카드에 알린다. */
+const DATE_UNKNOWN_RE = /내일|모레|글피|(?:지난|저번|이번|다음)\s*(?:주|달)|지난번|[월화수목금토일]요일|며칠\s*전|\d+\s*(?:주|달|개월)\s*전|\d{1,2}\s*월(?!\s*\d)/;
+function extractNLDate(text) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let rest = text, date = ymdOf(today), warn = '', hit = false, m;
+  const cut = (mm, off) => { const st = mm.index + (off || 0); rest = rest.slice(0, st) + ' ' + rest.slice(mm.index + mm[0].length); hit = true; };
+  const lead = mm => (/^\d/.test(mm[0]) ? 0 : 1);             // 앞 경계 글자는 남긴다
+  const back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return ymdOf(d); };
+  if ((m = /(\d{4})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})\s*일?/.exec(rest))) {
+    const dt = validYMD(+m[1], +m[2], +m[3]); cut(m);
+    if (!dt) warn = 'invalid'; else if (dt > today) warn = 'future'; else date = ymdOf(dt);
+  } else if ((m = /그끄저께|그끄제|그그저께/.exec(rest))) { cut(m); date = back(3); }
+  else if ((m = /엊그제|엊그저께/.exec(rest))) { cut(m); warn = 'unknown'; }     // 며칠 전인지 정할 수 없다
+  else if ((m = /(\d{1,3})\s*일\s*전/.exec(rest))) { cut(m); const n = +m[1]; if (n <= 366) date = back(n); else warn = 'unknown'; }
+  else if ((m = /(이틀|사흘|나흘)\s*전/.exec(rest))) { cut(m); date = back({ '이틀': 2, '사흘': 3, '나흘': 4 }[m[1]]); }
+  else if ((m = /그저께|그제|어제|오늘/.exec(rest))) { cut(m); date = back({ '오늘': 0, '어제': 1, '그제': 2, '그저께': 2 }[m[0]]); }
+  else if ((m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(rest)) || (m = /(?:^|[^\d.,])(\d{1,2})\s*\/\s*(\d{1,2})(?![\d/])/.exec(rest))) {
+    const mo = +m[1], dd = +m[2]; cut(m, lead(m));
+    let dt = validYMD(today.getFullYear(), mo, dd);
+    if (dt && dt > today) dt = validYMD(today.getFullYear() - 1, mo, dd);   // 앞으로 올 날이면 작년으로
+    if (!dt) warn = 'invalid'; else date = ymdOf(dt);
+  } else if ((m = /(?:^|[^\d.,])(\d{1,2})\s*일(?!\s*(?:전|치|분|간|동안|요일))/.exec(rest))) {
+    const dd = +m[1]; cut(m, lead(m));
+    let dt = validYMD(today.getFullYear(), today.getMonth() + 1, dd);
+    if (dt && dt > today) { const pm = new Date(today.getFullYear(), today.getMonth() - 1, 1); dt = validYMD(pm.getFullYear(), pm.getMonth() + 1, dd); }
+    if (!dt) warn = 'invalid'; else date = ymdOf(dt);
+  }
+  if (!hit && (m = DATE_UNKNOWN_RE.exec(rest))) { cut(m); warn = 'unknown'; }
+  return { date, warn, rest };
+}
+// 등록된 음식점 이름을 문장에서 찾아 떼어낼 정규식(띄어쓰기 무시)
+function storeNameRegex(name) {
+  const chars = [...normText(name)].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(chars.join('\\s*'), 'i');
 }
 
 /* =====================================================
@@ -910,52 +1299,27 @@ function addStore(name, dong, source, extra) {
        "만리성에 27000원 충전"
 ===================================================== */
 function parseNL(text) {
-  let rest = text.trim();
+  let rest = String(text || '').trim();
   if (!rest) return null;
-  const result = { store: null, sampleStore: null, freeName: null, type: null, amount: null, date: todayStr() };
+  const result = { store: null, sampleStore: null, freeName: null, type: null, amount: null, amountAmbiguous: false, date: todayStr(), dateWarn: '' };
+
+  // --- 0) 등록된 음식점 이름이 문장에 그대로 있으면 먼저 떼어낸다 ---
+  // (가게 이름 속 숫자·'만원'·'오늘' 같은 글자가 금액·날짜로 잡히지 않게 — 가장 긴 이름 우선)
+  let exactStore = null;
+  const restAll = normText(rest);
+  for (const s of db.stores) {
+    const n = normText(s.name);
+    if (n && restAll.includes(n) && (!exactStore || n.length > normText(exactStore.name).length)) exactStore = s;
+  }
+  if (exactStore) rest = rest.replace(storeNameRegex(exactStore.name), ' ');
 
   // --- 1) 날짜 추출 후 문장에서 제거 (금액 숫자와 혼동 방지) ---
-  const d = new Date();
-  const rel = rest.match(/그저께|그제|어제|오늘/);
-  if (rel) {
-    const diff = { '오늘': 0, '어제': 1, '그제': 2, '그저께': 2 }[rel[0]];
-    d.setDate(d.getDate() - diff);
-    result.date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    rest = rest.replace(rel[0], ' ');
-  } else {
-    const md = rest.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-    if (md) {
-      const y = d.getFullYear();
-      const m = parseInt(md[1], 10), day = parseInt(md[2], 10);
-      // 미래 날짜가 되면 작년으로 해석
-      const cand = new Date(y, m - 1, day);
-      const year = cand > d ? y - 1 : y;
-      result.date = year + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-      rest = rest.replace(md[0], ' ');
-    }
-  }
+  const dt = extractNLDate(rest);
+  result.date = dt.date; result.dateWarn = dt.warn; rest = dt.rest;
 
   // --- 2) 금액 추출 ---
-  // "1만2천원" / "2만원" / "만원" 형태
-  let am = rest.match(/(\d+)\s*만\s*(\d+)\s*천\s*원?/);
-  if (am) {
-    result.amount = parseInt(am[1], 10) * 10000 + parseInt(am[2], 10) * 1000;
-    rest = rest.replace(am[0], ' ');
-  } else if ((am = rest.match(/(\d+)\s*만\s*원?/))) {
-    result.amount = parseInt(am[1], 10) * 10000;
-    rest = rest.replace(am[0], ' ');
-  } else if (/만\s*원/.test(rest)) {
-    result.amount = 10000;
-    rest = rest.replace(/만\s*원/, ' ');
-  } else if ((am = rest.match(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/))) {
-    // "12,000원" / "12000원"
-    result.amount = parseInt(am[1].replace(/,/g, ''), 10);
-    rest = rest.replace(am[0], ' ');
-  } else if ((am = rest.match(/(\d{3,})/))) {
-    // 원 없이 숫자만 (3자리 이상)
-    result.amount = parseInt(am[1], 10);
-    rest = rest.replace(am[0], ' ');
-  }
+  const am = extractNLAmount(rest);
+  result.amount = am.amount; result.amountAmbiguous = am.ambiguous; rest = am.rest;
 
   // --- 3) 유형 추출 (기본: 사용) ---
   if (/충전|입금|넣었|채웠/.test(rest)) result.type = '충전';
@@ -1008,6 +1372,7 @@ function parseNL(text) {
     }
     if (score > bestScore) { best = s; bestScore = score; bestSim = sim; }
   }
+  if (exactStore) { best = exactStore; bestSim = 1; }   // 이름이 문장에 그대로 있었다(0단계)
   if (best) {
     result.store = best;
     result.fuzzy = bestSim < 1;   // 비슷한 이름 추정 매칭 → 확인 카드에 안내
@@ -1030,6 +1395,13 @@ function showScreen(id) {
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.screen === id));
   document.getElementById('tabbar').classList.toggle('show', id !== 'screen-setup');
   document.getElementById('appbar').classList.toggle('show', id !== 'screen-setup');
+  // 다른 화면으로 가면 확인 대기 중인 문장 인식 결과는 버린다(돌아왔을 때 옛 결과로 저장되지 않게)
+  if (id !== 'screen-home' && nlPending) { nlPending = null; renderNLConfirm(); }
+  if (id === 'screen-input') {
+    // 입력 화면에 들어올 때마다 날짜는 오늘로, 앞으로 올 날은 고를 수 없게
+    const di = document.getElementById('input-date');
+    di.value = todayStr(); di.max = todayStr();
+  }
   if (id === 'screen-home') renderHome();
   if (id === 'screen-input') renderInput();
   if (id === 'screen-manage') renderManage();
@@ -1051,11 +1423,12 @@ document.getElementById('setup-region').addEventListener('change', e => {
   document.getElementById('setup-free-wrap').style.display = e.target.value === '__free__' ? 'block' : 'none';
 });
 document.getElementById('btn-setup-done').addEventListener('click', () => {
-  const sel = document.getElementById('setup-region').value;
-  let region = safeText(sel === '__free__' ? document.getElementById('setup-free').value : sel.replace(/^서울 /, ''), LIMIT.region);
+  // 시·도를 떼지 않는다 — '서울 중구'를 '중구'로 저장하면 다른 도시의 중구와 구분이 안 된다(beta.55)
+  const region = regionFromSelect('setup-region', 'setup-free');
   if (!region) { toast('이용 지역을 입력해 주세요'); return; }
+  const snap = snapDB();
   db.settings.region = region;
-  saveDB();
+  if (!saveDB(snap)) return;
   showScreen('screen-home');
   toast(region + ' 설정 완료! 음식점을 등록해 보세요');
 });
@@ -1068,6 +1441,7 @@ const HOME_TX_LIMIT = 8;            // 카드 안에 보여줄 최근 내역 개
 
 function renderHome() {
   document.getElementById('home-total').textContent = comma(totalBalance()) + '원';
+  renderBackupReminder();
   const rgEl = document.getElementById('home-region');
   rgEl.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span class="t-region-name"></span>';
   rgEl.querySelector('.t-region-name').textContent = db.settings.region || '';
@@ -1215,34 +1589,46 @@ function renderNLConfirm() {
   const wrap = document.getElementById('nl-confirm');
   if (!nlPending) { wrap.innerHTML = ''; return; }
   const r = nlPending;
+  // 확인 카드를 띄운 뒤 다른 창·관리 화면에서 가게가 지워졌을 수 있다 — 지금 장부에서 다시 찾는다
+  if (r.store && !getStore(r.store.id)) { r.freeName = r.store.name; r.store = null; r.fuzzy = false; }
   const bal = r.store ? storeBalance(r.store.id) : 0;
-  const overUse = !!(r.store && r.type === '사용' && r.amount && r.amount > bal);   // 충전 잔액 초과 사용 금지
+  const overMax = !!(r.amount && r.amount > MAX_AMOUNT);
+  const overUse = !!(r.store && r.type === '사용' && r.amount && !overMax && r.amount > bal);   // 충전 잔액 초과 사용 금지
   const storeName = r.store ? r.store.name : (r.freeName || '(인식 실패)');
-  const canSave = !!(r.store && r.amount && !overUse);
+  const canSave = !!(r.store && r.amount && !overUse && !overMax);
+  const W = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>';
+  const I = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>';
 
   let warn = '';
   if (!r.store) {
     // 등록된 음식점만 기록 가능 — 미등록 가게는 오류로 안내
     warn += r.freeName
-      ? '<div class="c-warn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>「<span class="w-name"></span>」은(는) 등록된 음식점에 없어요. 먼저 음식점을 등록해 주세요.</span></div>'
-      : '<div class="c-warn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>음식점을 인식하지 못했어요. 등록된 음식점 이름으로 말해 주세요.</span></div>';
+      ? '<div class="c-warn">' + W + '<span>「<span class="w-name"></span>」은(는) 등록된 음식점에 없어요. 먼저 음식점을 등록해 주세요.</span></div>'
+      : '<div class="c-warn">' + W + '<span>음식점을 인식하지 못했어요. 등록된 음식점 이름으로 말해 주세요.</span></div>';
   }
-  if (!r.amount) warn += '<div class="c-warn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>금액을 인식하지 못했어요. 문장을 고쳐 다시 인식해 주세요</span></div>';
-  if (overUse) warn += '<div class="c-warn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>충전 잔액(' + comma(bal) + '원)보다 많이 사용할 수 없어요</span></div>';
-  if (r.store && r.fuzzy) warn += '<div class="c-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>등록된 음식점 중 가장 비슷한 이름으로 인식했어요. 다른 가게라면 [취소]해 주세요.</span></div>';
+  if (!r.amount) warn += r.amountAmbiguous
+    ? '<div class="c-warn" data-w="amount">' + W + '<span>금액을 인식하지 못했어요 — 숫자가 여러 개라 어느 것이 금액인지 모르겠어요. 금액만 한 번 적어 다시 인식해 주세요 (예: 12000원)</span></div>'
+    : '<div class="c-warn" data-w="amount">' + W + '<span>금액을 인식하지 못했어요. 문장을 고쳐 다시 인식해 주세요</span></div>';
+  if (overMax) warn += '<div class="c-warn" data-w="max">' + W + '<span>금액은 1억 원까지만 기록할 수 있어요</span></div>';
+  if (overUse) warn += '<div class="c-warn">' + W + '<span>충전 잔액(' + comma(bal) + '원)보다 많이 사용할 수 없어요</span></div>';
+  if (r.dateWarn) warn += '<div class="c-warn" data-w="date">' + W + '<span>' + (r.dateWarn === 'future'
+    ? '앞으로 올 날짜는 기록할 수 없어 오늘(' + r.date + ')로 기록해요.'
+    : '날짜 인식 못 함, 오늘(' + r.date + ')로 기록해요.') + ' 다른 날이면 「11월 3일」·「3일 전」처럼 말해 주세요.</span></div>';
+  if (r.store && r.fuzzy) warn += '<div class="c-note">' + I + '<span>등록된 음식점 중 가장 비슷한 이름으로 인식했어요. 다른 가게라면 [취소]해 주세요.</span></div>';
 
+  // 저장할 수 없을 때 흐린 [저장] 버튼을 두지 않는다 — 이유는 위에 적었고, 되게 하는 버튼(음식점 등록·취소)만 둔다
   wrap.innerHTML =
     '<div class="card confirm-card">' +
-      '<div class="c-title">' + (canSave ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>이렇게 기록할까요?' : '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>확인이 필요해요') + '</div>' +
+      '<div class="c-title">' + (canSave ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>이렇게 기록할까요?' : W + '확인이 필요해요') + '</div>' +
       '<table>' +
         '<tr><td>음식점</td><td><b></b><span class="sr-dong" style="color:var(--ink-soft);font-size:13px;"></span></td></tr>' +
         '<tr><td>유형</td><td><span class="c-cell">' + (r.type === '충전' ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>충전' : '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-meal"/></svg>사용') + '</span></td></tr>' +
-        '<tr><td>금액</td><td><b>' + (r.amount ? comma(r.amount) + '원' : '-') + '</b></td></tr>' +
+        '<tr><td>금액</td><td><b id="nl-c-amount">' + (r.amount ? comma(r.amount) + '원' : '-') + '</b></td></tr>' +
         (r.store ? '<tr><td>잔액</td><td>' + comma(bal) + '원</td></tr>' : '') +
-        '<tr><td>날짜</td><td>' + r.date + '</td></tr>' +
+        '<tr><td>날짜</td><td id="nl-c-date">' + r.date + '</td></tr>' +
       '</table>' + warn +
       '<div class="row" style="margin-top:12px;">' +
-        '<button class="btn small" id="btn-nl-save"' + (canSave ? '' : ' disabled style="opacity:.4;"') + '>저장</button>' +
+        (canSave ? '<button class="btn small" id="btn-nl-save">저장</button>' : '') +
         (!r.store && r.freeName ? '<button class="btn small" id="btn-nl-register">음식점 등록</button>' : '') +
         '<button class="btn small gray" id="btn-nl-cancel">취소</button>' +
       '</div>' +
@@ -1252,25 +1638,31 @@ function renderNLConfirm() {
   const wName = wrap.querySelector('.w-name');
   if (wName) wName.textContent = r.freeName;
 
-  document.getElementById('btn-nl-save').addEventListener('click', () => {
-    if (!r.store || !r.amount) return;
-    // 저장 시점 재검증 (확인 카드 표시 후 잔액이 바뀌었을 수 있음)
-    if (r.type === '사용' && r.amount > storeBalance(r.store.id)) {
-      toast('충전 잔액(' + comma(storeBalance(r.store.id)) + '원)보다 많이 사용할 수 없어요');
+  const saveBtn = document.getElementById('btn-nl-save');
+  if (saveBtn) saveBtn.addEventListener('click', () => {
+    // 저장 시점 재검증 — 확인 카드 표시 뒤 가게가 지워졌거나(다른 창·관리 화면) 잔액이 바뀌었을 수 있다
+    const store = r.store && getStore(r.store.id);
+    if (!store) { toast('그 음식점이 지금 장부에 없어요. 다시 인식해 주세요'); renderNLConfirm(); return; }
+    const amtErr = checkAmount(r.amount);
+    if (amtErr) { toast(amtErr); renderNLConfirm(); return; }
+    if (checkInputDate(r.date)) { r.date = todayStr(); r.dateWarn = 'unknown'; renderNLConfirm(); return; }
+    if (r.type === '사용' && r.amount > storeBalance(store.id)) {
+      toast('충전 잔액(' + comma(storeBalance(store.id)) + '원)보다 많이 사용할 수 없어요');
       renderNLConfirm();
       return;
     }
-    const store = r.store;
+    const snap = snapDB();
     db.transactions.push({
       id: uid(), storeId: store.id, type: r.type, amount: r.amount,
       date: r.date, memo: '', inputMethod: '자연어'
     });
-    saveDB();
+    if (!saveDB(snap)) { renderHome(); return; }   // 저장 실패 — 확인 카드는 그대로 두고 "완료"라고 말하지 않는다
     nlPending = null;
     document.getElementById('nl-input').value = '';
     renderNLConfirm();
     expandedStores.add(store.id);   // 기록된 음식점 카드를 펼쳐서 바로 보여줌
     renderHome();
+    afterRecordSaved();
     toast(store.name + ' ' + comma(r.amount) + '원 ' + r.type + ' 기록 완료');
   });
   const regBtn = document.getElementById('btn-nl-register');
@@ -1335,7 +1727,9 @@ function renderInput() {
     grid.appendChild(b);
   }
 
-  if (!document.getElementById('input-date').value) document.getElementById('input-date').value = todayStr();
+  const di = document.getElementById('input-date');
+  di.max = todayStr();
+  if (!di.value) di.value = todayStr();
   renderAmount();
 }
 
@@ -1361,22 +1755,28 @@ document.querySelectorAll('.keypad button').forEach(b => {
 document.getElementById('btn-save-tx').addEventListener('click', () => {
   const storeId = document.getElementById('input-store').value;
   const amount = inputState.amount ? parseInt(inputState.amount, 10) : 0;
-  if (!storeId) { toast('먼저 음식점을 등록해 주세요'); openStoreModal(); return; }
+  if (!storeId || !getStore(storeId)) { toast('먼저 음식점을 등록해 주세요'); openStoreModal(); return; }
   if (!amount) { toast('금액을 입력해 주세요'); return; }
+  const amtErr = checkAmount(amount);
+  if (amtErr) { toast(amtErr); return; }
   // 충전 합계 ≥ 사용 합계 불변식: 잔액보다 큰 사용액은 입력 불가
   if (inputState.type === '사용' && amount > storeBalance(storeId)) {
     toast('충전 잔액(' + comma(storeBalance(storeId)) + '원)보다 많이 사용할 수 없어요');
     return;
   }
   const date = document.getElementById('input-date').value || todayStr();
+  const dateErr = checkInputDate(date);
+  if (dateErr) { toast(dateErr); return; }
   const memo = safeText(document.getElementById('input-memo').value, LIMIT.memo);
+  const snap = snapDB();
   db.transactions.push({
     id: uid(), storeId, type: inputState.type, amount, date, memo, inputMethod: '버튼'
   });
-  saveDB();
+  if (!saveDB(snap)) return;          // 저장 실패 — 입력값은 그대로 두고 "완료"라고 말하지 않는다
   const s = getStore(storeId);
   inputState.amount = '';
   document.getElementById('input-memo').value = '';
+  afterRecordSaved();
   toast(s.name + ' ' + comma(amount) + '원 ' + inputState.type + ' 완료 (잔액 ' + comma(storeBalance(storeId)) + '원)');
   expandedStores.add(storeId);      // 기록된 음식점 카드를 펼쳐서 바로 보여줌
   showScreen('screen-home');
@@ -1463,12 +1863,18 @@ function renderManage() {
       row.querySelector('b').textContent = s.name;
       row.querySelector('.sr-dong').textContent = s.dong || '';
       row.querySelector('.m-sub').textContent = s.source + ' 등록 · 잔액 ' + comma(storeBalance(s.id)) + '원';   // 저장 값은 항상 textContent로
-      row.querySelector('.del').addEventListener('click', () => {
+      row.querySelector('.del').addEventListener('click', async () => {
         const cnt = db.transactions.filter(t => t.storeId === s.id).length;
-        if (!confirm('「' + s.name + '」을(를) 삭제할까요?' + (cnt ? '\n관련 기록 ' + cnt + '건도 함께 삭제됩니다.' : ''))) return;
+        const yes = await askConfirm({
+          title: '「' + s.name + '」을(를) 삭제할까요?',
+          lines: cnt ? [{ text: '이 음식점의 기록 ' + cnt + '건도 함께 지워져요. 되돌릴 수 없어요.', cls: 'warn' }] : ['기록이 없는 음식점이에요.'],
+          ok: '삭제', cancel: '그대로 두기', danger: true
+        });
+        if (!yes) return;
+        const snap = snapDB();
         db.stores = db.stores.filter(x => x.id !== s.id);
         db.transactions = db.transactions.filter(t => t.storeId !== s.id);
-        saveDB();
+        if (!saveDB(snap)) { renderManage(); return; }
         renderManage();
         toast('삭제했어요');
       });
@@ -1477,6 +1883,8 @@ function renderManage() {
   }
 
   document.getElementById('mgmt-region').textContent = db.settings.region || '';
+  renderRegionWarn();
+  renderBackupInfo();
 
   // 사용이력이 펼쳐져 있으면 목록도 함께 갱신
   if (document.getElementById('history-wrap').style.display !== 'none') renderHistory();
@@ -1496,34 +1904,79 @@ function openTxModal(txId) {
     o.value = s.id; o.textContent = s.name + (s.dong ? ' (' + s.dong + ')' : '');
     sel.appendChild(o);
   }
+  // 음식점이 지워진 기록(백업 복원 등) — 첫 음식점으로 조용히 옮겨지지 않게 원래 값을 목록에 남긴다
+  if (!getStore(t.storeId)) {
+    const o = document.createElement('option');
+    o.value = t.storeId; o.textContent = '(삭제된 음식점)';
+    sel.insertBefore(o, sel.firstChild);
+  }
   sel.value = t.storeId;
   document.getElementById('tx-edit-type').value = t.type;
   document.getElementById('tx-edit-amount').value = t.amount;
   document.getElementById('tx-edit-date').value = t.date;
+  document.getElementById('tx-edit-date').max = todayStr();
   document.getElementById('tx-edit-memo').value = t.memo || '';
   document.getElementById('modal-tx').classList.add('show');
 }
-document.getElementById('btn-tx-save').addEventListener('click', () => {
-  const t = db.transactions.find(x => x.id === txEditId);
-  if (!t) return;
-  const amount = parseInt(document.getElementById('tx-edit-amount').value, 10);
-  if (!amount || amount <= 0) { toast('금액을 확인해 주세요'); return; }
-  t.storeId = document.getElementById('tx-edit-store').value;
-  t.type = document.getElementById('tx-edit-type').value;
-  t.amount = amount;
-  t.date = document.getElementById('tx-edit-date').value || todayStr();
-  t.memo = safeText(document.getElementById('tx-edit-memo').value, LIMIT.memo);
-  saveDB();
-  document.getElementById('modal-tx').classList.remove('show');
+// 잔액이 마이너스로 떨어지는 변경이면 결과 잔액을 보여주고 한 번 묻는다(이미 마이너스였던 기록을 막지는 않는다)
+async function confirmNegative(afterTxs, title, okLabel) {
+  const neg = negativeChanges(db.transactions, afterTxs);
+  if (!neg.length) return true;
+  return askConfirm({
+    title,
+    lines: neg.map(n => ({ text: n.store.name + ': 잔액 ' + comma(n.before) + '원 → ' + comma(n.after) + '원 (마이너스)', cls: 'warn' }))
+      .concat(['충전 기록보다 사용 기록이 많아져요. 그래도 할까요?']),
+    ok: okLabel, cancel: '취소'
+  });
+}
+function refreshAfterEdit() {
   renderHistory();
+  refreshCurrent();
+}
+document.getElementById('btn-tx-save').addEventListener('click', async () => {
+  const t = db.transactions.find(x => x.id === txEditId);
+  if (!t) { document.getElementById('modal-tx').classList.remove('show'); toast('이 기록은 이미 지워졌어요'); refreshAfterEdit(); return; }
+  const rawAmt = String(document.getElementById('tx-edit-amount').value).trim();
+  const amount = /^\d+$/.test(rawAmt) ? Number(rawAmt) : NaN;
+  const amtErr = checkAmount(amount);
+  if (amtErr) { toast(amtErr); return; }
+  const date = document.getElementById('tx-edit-date').value || todayStr();
+  const dateErr = checkInputDate(date);
+  if (dateErr) { toast(dateErr); return; }
+  const next = {
+    ...t,
+    storeId: document.getElementById('tx-edit-store').value || t.storeId,
+    type: oneOf(document.getElementById('tx-edit-type').value, TX_TYPES, t.type),
+    amount, date,
+    memo: safeText(document.getElementById('tx-edit-memo').value, LIMIT.memo)
+  };
+  const afterTxs = db.transactions.map(x => x.id === t.id ? next : x);
+  if (!(await confirmNegative(afterTxs, '이렇게 고치면 잔액이 마이너스가 돼요', '그래도 고치기'))) return;
+  if (!db.transactions.some(x => x.id === t.id)) { toast('이 기록은 이미 지워졌어요'); return; }
+  const snap = snapDB();
+  db.transactions = db.transactions.map(x => x.id === t.id ? next : x);
+  if (!saveDB(snap)) return;
+  document.getElementById('modal-tx').classList.remove('show');
+  refreshAfterEdit();
   toast('수정했어요');
 });
-document.getElementById('btn-tx-delete').addEventListener('click', () => {
-  if (!confirm('이 기록을 삭제할까요?')) return;
+document.getElementById('btn-tx-delete').addEventListener('click', async () => {
+  const t = db.transactions.find(x => x.id === txEditId);
+  if (!t) { document.getElementById('modal-tx').classList.remove('show'); refreshAfterEdit(); return; }
+  const afterTxs = db.transactions.filter(x => x.id !== txEditId);
+  const neg = negativeChanges(db.transactions, afterTxs);
+  const yes = await askConfirm({
+    title: '이 기록을 삭제할까요?',
+    lines: [(t.type === '충전' ? '충전 ' : '사용 ') + comma(t.amount) + '원 · ' + t.date]
+      .concat(neg.map(n => ({ text: '지우면 ' + n.store.name + ' 잔액이 ' + comma(n.before) + '원 → ' + comma(n.after) + '원 (마이너스)이 돼요', cls: 'warn' }))),
+    ok: '삭제', cancel: '그대로 두기', danger: true
+  });
+  if (!yes) return;
+  const snap = snapDB();
   db.transactions = db.transactions.filter(x => x.id !== txEditId);
-  saveDB();
+  if (!saveDB(snap)) return;
   document.getElementById('modal-tx').classList.remove('show');
-  renderHistory();
+  refreshAfterEdit();
   toast('삭제했어요');
 });
 document.getElementById('btn-tx-close').addEventListener('click', () => {
@@ -1538,9 +1991,11 @@ function openStoreModal() {
   document.getElementById('store-free-name').value = '';
   document.getElementById('store-free-dong').value = '';
   live.token = ''; live.items = []; live.status = 'idle'; liveSeq++;  // 이전 검색 상태 초기화
-  dongScan.seq++; dongScan.status = 'idle'; dongScan.key = ''; dongScan.items = [];  // 동네 순회도 초기화
+  resetDongScan();                                                     // 동네 순회도 초기화
   renderStoreSearch('');
   fetchRegisteredList();  // 우리 지역 "밥장부 받는 음식점" 목록(세션 캐시)
+  // 동네 이름 판정용 zipmap을 미리 불러 둔다 — 다 불러오면 지금 검색어로 다시 그린다
+  ensureZipmap().then(m => { if (m && document.getElementById('modal-store').classList.contains('show')) renderStoreSearch(document.getElementById('store-search').value); }).catch(() => {});
   document.getElementById('modal-store').classList.add('show');
   setTimeout(() => document.getElementById('store-search').focus(), 80);
 }
@@ -1610,65 +2065,156 @@ function isZipQuery(t) { return /^\d{5}$/.test((t || '').trim()); }
    이름+동네를 함께 적었으면 찾는 즉시 멈춤, 표시 상한 200곳. */
 const ZIPMAP_BASE = 'https://app.bapjangbu.com/zipmap/';
 let zipmapIdx = null; const zipmapFiles = {};
+// 설정 지역(시·도+시군구)의 동네 자료 — { 동이름: [우편번호…] }. 시·도를 확정할 수 없으면 null.
+const zipmapState = { key: '', map: null, loading: null };
+async function ensureZipmap() {
+  const loc = resolveSidoSigungu();
+  if (!loc) return null;
+  const key = loc.sido + '|' + loc.sigungu;
+  if (zipmapState.key === key && zipmapState.map) return zipmapState.map;
+  if (zipmapState.key === key && zipmapState.loading) return zipmapState.loading;
+  zipmapState.key = key; zipmapState.map = null;
+  zipmapState.loading = (async () => {
+    try {
+      if (!zipmapIdx) zipmapIdx = await (await fetch(ZIPMAP_BASE + 'index.json')).json();
+      const sido = ((zipmapIdx && zipmapIdx.sido) || []).find(s => s.name === loc.sido);
+      if (!sido) return null;
+      if (!zipmapFiles[sido.slug]) zipmapFiles[sido.slug] = await (await fetch(ZIPMAP_BASE + encodeURIComponent(sido.slug) + '.json')).json();
+      const m = zipmapFiles[sido.slug][loc.sigungu] || {};
+      if (zipmapState.key === key) zipmapState.map = m;
+      return m;
+    } catch (_) { zipmapIdx = zipmapIdx || null; return null; }
+    finally { if (zipmapState.key === key) zipmapState.loading = null; }
+  })();
+  return zipmapState.loading;
+}
+function zipmapZips(dong) {
+  const m = zipmapState.map, loc = resolveSidoSigungu();
+  if (!m || !dong || !loc || zipmapState.key !== loc.sido + '|' + loc.sigungu) return null;
+  const z = m[dong] || m[dong.replace(/\d+(?=동$)/, '')];
+  return (z && z.length) ? z : null;
+}
+// 검색어 속 동네 이름 — 설정 지역의 동네 자료에 "실제로 있는" 동·읍·면·리 이름만 동네로 본다.
+// ("냉면"·"오리"·"본가"처럼 글자 끝만 비슷한 가게 이름은 동네 검색으로 빠지지 않고 이름 검색 + [이 이름으로 바로 등록]을 유지)
 function dongQueryOf(t) {
   if (isZipQuery(t)) return null;
   const tok = (t || '').trim().split(/\s+/).filter(Boolean);
-  const dong = tok.find(x => x.length >= 2 && /[동읍면리가]$/.test(x) && !/[시도군구]$/.test(x)) || '';
+  const dong = tok.find(x => x.length >= 2 && /[동읍면리]$/.test(x) && !/[시도군구]$/.test(x) && zipmapZips(x)) || '';
   if (!dong) return null;
   const name = tok.find(x => x !== dong && x.length >= 2 && !/^[ㄱ-ㅎ]+$/.test(x)) || '';
   return { dong, name, key: dong + '|' + name };
 }
-const dongScan = { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '', seq: 0 };
+// 동네처럼 보이는데 지역의 시·도를 확정할 수 없어 동네 검색을 못 하는 경우(안내용)
+function looksLikeDong(t) {
+  return (t || '').trim().split(/\s+/).some(x => x.length >= 2 && /[동읍면리]$/.test(x) && !/[시도군구]$/.test(x));
+}
+/* 동네 순회 상태. 실패한 구역은 '가게 없음'이 아니다(본체 앱 beta.52와 같은 원칙):
+   다시 줄에 세우고(구역당 3번까지), 429(서버 분당 한도)면 잠깐 쉬었다 잇는다.
+   끝내 확인하지 못한 구역은 failed에 따로 세어 정직하게 알리고 [다시 찾기]를 준다. */
+const dongScan = { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '', seq: 0,
+  zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null };
+function resetDongScan() {
+  dongScan.seq++;
+  Object.assign(dongScan, { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '',
+    zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null });
+}
+const ZIP_SCAN_MAX_TRIES = 3, ZIP_SCAN_WAIT_SEC = [20, 30, 45];
+function zipScanWaitSec(i) {
+  const o = (E2E_HOOKS && Array.isArray(window.__zipScanWaitSec) && window.__zipScanWaitSec.length) ? window.__zipScanWaitSec : ZIP_SCAN_WAIT_SEC;
+  return Math.max(0, Number(o[Math.min(i, o.length - 1)]) || 0);
+}
+function zipScanRetryMs() { return (E2E_HOOKS && typeof window.__zipScanRetryMs === 'number') ? window.__zipScanRetryMs : 1500; }
 async function zipsForDong(dong) {
   const loc = resolveSidoSigungu();
   if (!loc) return { msg: '지역을 "부산 해운대구"처럼 시·도와 함께 설정하면 동네 검색이 돼요. (관리 > 지역 변경)' };
-  if (!zipmapIdx) zipmapIdx = await (await fetch(ZIPMAP_BASE + 'index.json')).json();
-  const sido = ((zipmapIdx && zipmapIdx.sido) || []).find(s => s.name === loc.sido);
-  if (!sido) return { msg: '이 지역의 동네 자료를 찾지 못했어요.' };
-  if (!zipmapFiles[sido.slug]) zipmapFiles[sido.slug] = await (await fetch(ZIPMAP_BASE + encodeURIComponent(sido.slug) + '.json')).json();
-  const m = zipmapFiles[sido.slug][loc.sigungu] || {};
-  const zips = m[dong] || m[dong.replace(/\d+(?=동$)/, '')];
-  if (!zips || !zips.length) return { msg: '「' + dong + '」을(를) ' + loc.sigungu + '에서 찾지 못했어요. 동 이름을 확인해 주세요.' };
+  const m = await ensureZipmap();
+  if (!m) return { msg: '동네 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' };
+  const zips = zipmapZips(dong);
+  if (!zips) return { msg: '「' + dong + '」을(를) ' + loc.sigungu + '에서 찾지 못했어요. 동 이름을 확인해 주세요.' };
   return { zips: zips.slice(), label: loc.sigungu + ' ' + dong };
 }
-async function runDongScan(dq) {
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+function repaintSearch() { renderStoreSearch(document.getElementById('store-search').value); }
+async function runDongScan(dq, resume) {
   const seq = ++dongScan.seq;
-  dongScan.key = dq.key; dongScan.status = 'loading'; dongScan.items = []; dongScan.msg = '';
-  dongScan.done = 0; dongScan.total = 0; dongScan.label = dq.dong;
-  renderStoreSearch(document.getElementById('store-search').value);
-  let r;
-  try { r = await zipsForDong(dq.dong); } catch (_) { r = { msg: '동네 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; }
-  if (seq !== dongScan.seq) return;
-  if (!r.zips) { dongScan.status = 'msg'; dongScan.msg = r.msg; renderStoreSearch(document.getElementById('store-search').value); return; }
-  dongScan.label = r.label; dongScan.total = r.zips.length; dongScan.status = 'scanning';
-  renderStoreSearch(document.getElementById('store-search').value);
-  const zips = r.zips, seen = new Set();
-  while (zips.length) {
-    const batch = zips.splice(0, 3);
-    const rs = await Promise.all(batch.map(z => relayFetch(dq.name || '', '', z).catch(() => [])));
-    if (seq !== dongScan.seq) return;   // 검색어가 바뀌었거나 모달이 닫힘 — 조용히 중단
-    for (const rows of rs) for (const x of rows) {
-      const k = x.restaurant_id || x.name;
-      if (!x.name || seen.has(k)) continue; seen.add(k);
-      dongScan.items.push({ name: x.name, dong: dongFromAddress(x.address || ''), address: x.address || '', restaurantId: x.restaurant_id || '' });
-    }
-    dongScan.done += batch.length;
-    renderStoreSearch(document.getElementById('store-search').value);
-    if (dq.name && dongScan.items.length) break;   // 이름까지 준 검색은 찾는 즉시 멈춤
-    if (dongScan.items.length >= 200) break;       // 표시 상한(과다 DOM 방지)
+  if (!resume) {
+    Object.assign(dongScan, { key: dq.key, status: 'loading', items: [], msg: '', done: 0, total: 0, label: dq.dong,
+      zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq });
+    repaintSearch();
+    let r;
+    try { r = await zipsForDong(dq.dong); } catch (_) { r = { msg: '동네 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; }
+    if (seq !== dongScan.seq) return;
+    if (!r.zips) { dongScan.status = 'msg'; dongScan.msg = r.msg; repaintSearch(); return; }
+    dongScan.label = r.label; dongScan.total = r.zips.length; dongScan.zips = r.zips;
+  } else {
+    // 이어 찾기: 확인하지 못했던 구역을 다시 줄에 세운다(시도 횟수도 새로 센다)
+    for (const z of dongScan.failed) { dongScan.tries[z] = 0; dongScan.zips.push(z); }
+    dongScan.failed = []; dongScan.stopped = false; dongScan.waits = 0;
   }
-  dongScan.status = 'done';
-  renderStoreSearch(document.getElementById('store-search').value);
+  dongScan.status = 'scanning'; dongScan.waitLeft = 0;
+  repaintSearch();
+  const foundBase = dongScan.items.length;
+  const enough = () => (dq.name && dongScan.items.length > foundBase) || dongScan.items.length >= 200;
+  while (dongScan.zips.length && !dongScan.stopped && !enough()) {
+    const batch = dongScan.zips.splice(0, 3);
+    const rs = await Promise.all(batch.map(z => relayFetchRaw(dq.name || '', '', z)));
+    if (seq !== dongScan.seq) return;   // 검색어가 바뀌었거나 모달이 닫힘 — 조용히 중단
+    let limited = false, failedAny = false;
+    rs.forEach((rr, i) => {
+      const z = batch[i];
+      if (rr.ok) {
+        dongScan.done++;
+        for (const x of rr.rows) {
+          const k = x.restaurant_id || x.name;
+          if (!x.name || dongScan.seen.has(k)) continue; dongScan.seen.add(k);
+          dongScan.items.push({ name: x.name, dong: dongFromAddress(x.address || ''), address: x.address || '', restaurantId: x.restaurant_id || '' });
+        }
+        return;
+      }
+      // 실패는 '가게 없음'이 아니다 — 다시 줄에 세우거나, 끝내 안 되면 '확인 못 한 구역'으로 남긴다
+      failedAny = true; if (rr.status === 429) limited = true;
+      const n = (dongScan.tries[z] = (dongScan.tries[z] || 0) + 1);
+      if (n < ZIP_SCAN_MAX_TRIES) dongScan.zips.push(z); else dongScan.failed.push(z);
+    });
+    if (!failedAny) dongScan.waits = 0;
+    repaintSearch();
+    if (dongScan.zips.length && !dongScan.stopped && !enough()) {
+      if (limited) {
+        // 서버 분당 한도(429): 창이 풀릴 때까지 쉬었다 잇는다. 기다리는 동안에도 [그만 찾기]는 듣는다.
+        const sec = zipScanWaitSec(dongScan.waits); dongScan.waits++;
+        for (let left = sec; left > 0; left--) {
+          dongScan.waitLeft = left; repaintSearch();
+          await sleepMs(1000);
+          if (seq !== dongScan.seq) return;
+          if (dongScan.stopped) break;
+        }
+        dongScan.waitLeft = 0;
+      } else if (failedAny) {
+        await sleepMs(zipScanRetryMs());
+        if (seq !== dongScan.seq) return;
+      }
+    }
+  }
+  dongScan.status = 'done'; dongScan.waitLeft = 0;
+  repaintSearch();
 }
-async function relayFetch(q, regionCode, zip) {
+// 응답 상태까지 돌려준다(429·500·끊김을 0건과 구분하려고). 예외를 던지지 않는다.
+async function relayFetchRaw(q, regionCode, zip) {
   const p = [];
   if (q) p.push('q=' + encodeURIComponent(q));
   if (regionCode) p.push('region=' + encodeURIComponent(regionCode));
   if (zip) p.push('zip=' + encodeURIComponent(zip));
-  const res = await fetch(RELAY_BASE + '/api/restaurants?' + p.join('&'));
-  const j = await res.json();
-  if (!res.ok || !Array.isArray(j)) throw new Error((j && j.error) || 'HTTP ' + res.status);
-  return j;
+  try {
+    const res = await fetch(RELAY_BASE + '/api/restaurants?' + p.join('&'));
+    let j = null; try { j = await res.json(); } catch (_) { j = null; }
+    if (!res.ok || !Array.isArray(j)) return { ok: false, status: res.status, rows: [], error: (j && j.error) || 'HTTP ' + res.status };
+    return { ok: true, status: res.status, rows: j };
+  } catch (e) { return { ok: false, status: 0, rows: [], error: 'network' }; }
+}
+async function relayFetch(q, regionCode, zip) {
+  const r = await relayFetchRaw(q, regionCode, zip);
+  if (!r.ok) throw new Error(r.error);
+  return r.rows;
 }
 async function fetchLiveStores(token) {
   if (liveCache.has(token)) return liveCache.get(token);
@@ -1730,6 +2276,11 @@ function resolveSidoSigungu() {
     return { sido: '서울특별시', sigungu: t[0] };
   return null;
 }
+// 예전 판(beta.54 이전)은 '서울 중구'를 골라도 '중구'로만 저장했다 — 다른 도시의 중구와 구분이 안 된다
+function regionAmbiguous() {
+  const t = (db.settings.region || '').trim().split(/\s+/).filter(Boolean);
+  return t.length === 1 && AMBIGUOUS_GUS.includes(t[0]);
+}
 const regList = { status: 'idle', items: [], key: '' };
 function registeredIds() {
   const s = new Set();
@@ -1758,14 +2309,19 @@ function renderRegList() {
   const wrap = document.getElementById('reg-list');
   wrap.innerHTML = '';
   const msg = t => { const d = document.createElement('div'); d.className = 'sr-status'; d.textContent = t; wrap.appendChild(d); };
-  if (regList.status === 'no-sido') { msg('지역을 "부산 해운대구"처럼 시·도와 함께 설정하면 이 목록을 보여드려요. (관리 > 지역 변경)'); return; }
+  if (regList.status === 'no-sido') {
+    msg(regionAmbiguous()
+      ? '「' + db.settings.region + '」는 여러 도시에 있어요. 지역을 "서울 ' + db.settings.region + '"처럼 시·도와 함께 설정하면 이 목록을 보여드려요. (관리 > 지역 변경)'
+      : '지역을 "부산 해운대구"처럼 시·도와 함께 설정하면 이 목록을 보여드려요. (관리 > 지역 변경)');
+    return;
+  }
   if (regList.status === 'loading') { msg('밥장부 받는 음식점을 찾는 중…'); return; }
   if (regList.status === 'error') { msg('목록을 불러오지 못했어요(오프라인?). 위 검색은 그대로 쓸 수 있어요.'); return; }
   if (!regList.items.length) { msg('아직 이 지역에 밥장부로 등록한 음식점이 없어요.'); return; }
   for (const x of regList.items) {
     const name = safeText(x.restaurant_name, LIMIT.name);
     if (!name) continue;
-    const done = !!findStoreByName(name);
+    const done = !!findDupStore(name, '', x.restaurant_id ? String(x.restaurant_id) : '');
     const div = document.createElement('div');
     div.className = 'sr-item' + (done ? ' registered' : '');
     const b = document.createElement('b'); b.textContent = name; div.appendChild(b);
@@ -1775,10 +2331,7 @@ function renderRegList() {
     const map = naverLinkEl(name, x.district); if (map) div.appendChild(map);
     div.addEventListener('click', () => {
       if (done) { toast('이미 등록된 음식점이에요'); return; }
-      addStore(name, '', '검색', x.restaurant_id ? { restaurantId: String(x.restaurant_id) } : null);
-      document.getElementById('modal-store').classList.remove('show');
-      refreshCurrent();
-      toast('「' + name + '」 등록 완료');
+      registerStore(name, '', '검색', x.restaurant_id ? { restaurantId: String(x.restaurant_id) } : null);
     });
     wrap.appendChild(div);
   }
@@ -1805,6 +2358,28 @@ function triggerLiveSearch(q) {
   });
 }
 
+// 내장 예시 목록(SAMPLE_STORES)은 광진구 가게라 광진구 설정일 때만, "예시"라고 밝혀서 보여준다
+function sampleAllowed() {
+  if (regionGu() !== '광진구') return false;
+  const t = regionTokens();
+  return t.length === 1 || t[0] === '서울특별시';
+}
+function statusLine(wrap, icon, text, cls) {
+  const st = document.createElement('div');
+  st.className = 'sr-status' + (cls ? ' ' + cls : '');
+  st.innerHTML = (icon ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#' + icon + '"/></svg>' : '') + '<span></span>';
+  st.querySelector('span').textContent = text;
+  wrap.appendChild(st);
+  return st;
+}
+function scanButton(wrap, label, onClick) {
+  const btn = document.createElement('button');
+  btn.className = 'btn small ghost sr-scan-btn';
+  btn.textContent = label;
+  btn.addEventListener('click', onClick);
+  wrap.appendChild(btn);
+  return btn;
+}
 function renderStoreSearch(q) {
   const wrap = document.getElementById('store-search-result');
   q = q.trim();
@@ -1813,95 +2388,96 @@ function renderStoreSearch(q) {
   const zipQ = isZipQuery(q);
   // 지역명(동) 질의 — 동 이름은 가게 이름 점수에 넣지 않는다("구의동"이 상호에 없어서 전부 걸러지는 문제 방지).
   const dq = dongQueryOf(q);
-  const dongActive = dq && dongScan.key === dq.key;   // 이 검색어로 동네 순회가 진행·완료됨
+  const dongActive = !!(dq && dongScan.key === dq.key);   // 이 검색어로 동네 순회가 진행·완료됨
   const tokens = zipQ ? [] : q.split(/\s+/).map(normText).filter(Boolean).filter(t => !dq || t !== normText(dq.dong));
 
-  // 검색 풀: 실시간 결과 + 내가 등록한 곳. 실시간이 안 될 때(오프라인·초성만)는 내장 샘플로 폴백.
+  // 검색 풀: 실시간 결과 + 내가 등록한 곳. 실시간이 안 될 때(오프라인·초성만)는 내장 예시로 폴백(광진구만).
   const pool = [];
   const poolSeen = new Set();
   const pushPool = (s, kind) => {
-    const key = normText(s.name) + '|' + normText(s.dong || '');
+    const key = (s.restaurantId ? 'id:' + s.restaurantId : '') || (normText(s.name) + '|' + normText(s.dong || ''));
     if (poolSeen.has(key)) return;
     poolSeen.add(key);
     pool.push({ s, kind });
   };
-  // 동네 이름만 친 검색은 우편번호 검색과 같다("그 동네의 가게 목록") — 내 등록분·샘플을 섞지 않는다.
+  // 동네 이름만 친 검색은 우편번호 검색과 같다("그 동네의 가게 목록") — 내 등록분·예시를 섞지 않는다.
   const dongOnly = !!(dq && !dq.name);
   if (!zipQ && !dongOnly) for (const st of db.stores) pushPool(st, 'mine');
   if (live.status === 'ok') for (const s of live.items) pushPool(s, 'live');
   if (dongActive) for (const s of dongScan.items) pushPool(s, 'live');   // 동네 순회로 찾은 실제 가게
-  // 샘플은 실시간 검색이 불가능할 때만(오프라인 오류, 초성만 입력) — 로딩 중엔 섞지 않음(허위 등록 방지)
-  if (q && !zipQ && !dongOnly && !dongActive && (live.status === 'error' || live.status === 'idle')) for (const s of SAMPLE_STORES) pushPool(s, 'sample');
+  // 예시는 실시간 검색이 불가능할 때만(오프라인 오류, 초성만 입력) — 로딩 중엔 섞지 않음(허위 등록 방지)
+  const useSample = !!(q && !zipQ && !dongOnly && !dongActive && (live.status === 'error' || live.status === 'idle') && sampleAllowed());
+  if (useSample) for (const s of SAMPLE_STORES) pushPool(s, 'sample');
 
   let list = pool.map(x => ({ ...x, score: tokens.length ? storeMatchScore(x.s, tokens) : 0 }))
     .filter(x => x.score >= 0)
-    .map(x => ({ ...x, done: !!findStoreByName(x.s.name) }));
+    .map(x => ({ ...x, done: x.kind === 'mine' || !!findDupStore(x.s.name, x.s.dong, x.s.restaurantId) }));
   list.sort((a, b) => (a.done - b.done) || (b.score - a.score));
 
   wrap.innerHTML = '';
   if (live.status === 'loading') {
-    const st = document.createElement('div');
-    st.className = 'sr-status';
-    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span></span>';
-    st.querySelector('span').textContent = zipQ ? '우편번호로 음식점을 찾는 중…' : ((regionGu() || '지역') + ' 실제 음식점을 찾는 중…');
-    wrap.appendChild(st);
+    statusLine(wrap, 'i-search', zipQ ? '우편번호로 음식점을 찾는 중…' : ((regionGu() || '지역') + ' 실제 음식점을 찾는 중…'));
   }
   if (live.status === 'error' && q) {
-    const st = document.createElement('div');
-    st.className = 'sr-status';
-    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>실시간 검색이 안 돼요(오프라인?). 내장 목록에서만 찾는 중</span>';
-    wrap.appendChild(st);
+    statusLine(wrap, 'i-warn', useSample ? '실시간 검색이 안 돼요(오프라인?). 아래는 예시 목록이에요' : '실시간 검색이 안 돼요(오프라인?). 인터넷이 되면 다시 찾아 주세요');
   }
 
   // 지역명(동) 검색 상태 — 진행률·안내를 결과 영역 맨 위에 보여준다
   const dongBusy = dongActive && (dongScan.status === 'loading' || dongScan.status === 'scanning');
+  const failedN = dongActive ? dongScan.failed.length : 0;
+  const remainN = dongActive ? dongScan.zips.length + failedN : 0;
+  const label = dongActive ? (dongScan.label || dq.dong) : '';
   if (dongBusy) {
-    const st = document.createElement('div');
-    st.className = 'sr-status';
-    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span></span>';
-    st.querySelector('span').textContent = '『' + (dongScan.label || dq.dong) + '』 동네 전체에서 찾는 중… ' + dongScan.done + '/' + (dongScan.total || '?') + ' 구역' + (dongScan.items.length ? ' · ' + dongScan.items.length + '곳 찾음' : '');
-    wrap.appendChild(st);
+    const st = statusLine(wrap, 'i-search', dongScan.waitLeft > 0
+      ? '『' + label + '』 ' + dongScan.done + '/' + (dongScan.total || '?') + ' 구역 확인 · 서버에 요청이 몰려 잠깐 쉬고 있어요 — ' + dongScan.waitLeft + '초 뒤 이어서 찾아요'
+      : '『' + label + '』 동네 전체에서 찾는 중… ' + dongScan.done + '/' + (dongScan.total || '?') + ' 구역' + (dongScan.items.length ? ' · ' + dongScan.items.length + '곳 찾음' : ''));
+    st.id = 'dong-progress';
+    if (dongScan.status === 'scanning') scanButton(wrap, '그만 찾기', () => { dongScan.stopped = true; repaintSearch(); });
   }
-  if (dongActive && dongScan.status === 'msg') {
-    const st = document.createElement('div');
-    st.className = 'sr-status';
-    st.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span></span>';
-    st.querySelector('span').textContent = dongScan.msg;
-    wrap.appendChild(st);
-  }
+  if (dongActive && dongScan.status === 'msg') statusLine(wrap, 'i-warn', dongScan.msg);
   // [『구의동』 동네 전체에서 찾기] 버튼 — 타자마다 자동 실행하지 않고 사용자가 눌러 시작한다(호출량 보호).
   if (dq && !dongActive && live.status !== 'loading' && (dongOnly || list.length === 0)) {
     const btn = document.createElement('button');
     btn.className = 'sr-quick-add';
     btn.textContent = '『' + dq.dong + '』 동네 전체에서 ' + (dq.name ? '「' + dq.name + '」 찾기' : '음식점 찾기');
-    btn.addEventListener('click', () => runDongScan(dq));
+    btn.addEventListener('click', () => runDongScan(dq, false));
     wrap.appendChild(btn);
+  }
+  // 동네 순회가 끝났는데 확인하지 못한 구역·남은 구역이 있으면 정직하게 알린다("전체를 살펴봤다"고 하지 않는다)
+  const dongDone = dongActive && dongScan.status === 'done';
+  if (dongDone && (failedN || remainN)) {
+    const st = statusLine(wrap, 'i-warn', failedN
+      ? '『' + label + '』 ' + dongScan.done + '/' + dongScan.total + ' 구역을 살펴봤어요. ' + failedN + '개 구역은 서버가 바빠 확인하지 못했어요. 잠시 뒤 아래 버튼으로 마저 찾아 주세요.'
+      : '『' + label + '』 ' + dongScan.done + '/' + dongScan.total + ' 구역을 살펴봤어요. 남은 ' + remainN + '개 구역을 더 찾아볼 수 있어요.', 'dong-unchecked');
+    st.id = 'dong-unchecked';
+    scanButton(wrap, failedN ? '확인 못 한 ' + failedN + '개 구역 다시 찾기' : '남은 ' + remainN + '개 구역 계속 찾기', () => runDongScan(dongScan.dq || dq, true));
   }
 
   if (!q && list.length === 0) {
-    const st = document.createElement('div');
-    st.className = 'sr-status';
-    st.textContent = '음식점 이름이나 동네 이름을 입력해 보세요 (예: 불고기, 구의동)';
-    wrap.appendChild(st);
+    statusLine(wrap, '', '음식점 이름이나 동네 이름을 입력해 보세요 (예: 불고기, 구의동)');
     return;
   }
   if (list.length === 0 && q) {
     if (live.status !== 'loading' && !dongBusy) {
       const quickName = zipQ ? '' : (dq ? dq.name : q);   // 동네 이름은 가게 이름이 아니다 — 그대로 등록 금지
-      const already = !!(quickName && findStoreByName(quickName));
+      const quickDong = dq ? dq.dong : '';
+      const already = !!(quickName && findDupStore(quickName, quickDong, ''));
       const empty = document.createElement('div');
       empty.className = 'empty';
       empty.style.padding = '16px 0 4px';
       empty.textContent = zipQ ? '그 우편번호에서 찾지 못했어요. 번호를 다시 확인해 주세요.'
-        : (dongActive && dongScan.status === 'done') ? '『' + (dongScan.label || dq.dong) + '』 동네 전체를 살펴봤지만 찾지 못했어요.'
+        : (dongDone && !failedN && !remainN) ? '『' + label + '』 동네 전체를 살펴봤지만 찾지 못했어요.'
+        : dongDone ? '지금까지 살펴본 구역에서는 찾지 못했어요.'
         : '검색 결과가 없어요.';
       if (!(dongActive && dongScan.status === 'msg') || zipQ) wrap.appendChild(empty);
       // 이름으로 못 찾았을 때: 동네 이름(지역명)을 함께 넣는 길을 안내한다. 우편번호는 아는 경우의 지름길.
       if (!zipQ && !dq && !already) {
-        const hint = document.createElement('div');
-        hint.className = 'sr-status';
-        hint.textContent = '이름으로 안 나오면 동네 이름을 함께 넣어 보세요 (예: 구의동 또는 구의동 불고기). 몰라도 괜찮아요 — 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.';
-        wrap.appendChild(hint);
+        const canDong = !!resolveSidoSigungu();
+        statusLine(wrap, '', canDong
+          ? '이름으로 안 나오면 동네 이름을 함께 넣어 보세요 (예: 구의동 또는 구의동 불고기). 몰라도 괜찮아요 — 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.'
+          : (looksLikeDong(q)
+            ? '동네 이름으로 찾으려면 지역을 "서울 중구"처럼 시·도와 함께 설정해 주세요 (관리 > 지역 변경). 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.'
+            : '이름으로 안 나오면 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.'));
       }
       // 입력한 이름 그대로 원터치 등록 (재입력 불필요). 우편번호·동네 이름 자체는 등록 대상이 아니다.
       if (quickName) {
@@ -1909,12 +2485,7 @@ function renderStoreSearch(q) {
           const btn = document.createElement('button');
           btn.className = 'sr-quick-add';
           btn.textContent = '「' + quickName + '」 이 이름으로 바로 등록';
-          btn.addEventListener('click', () => {
-            addStore(quickName, dq ? dq.dong : '', '자유입력');
-            document.getElementById('modal-store').classList.remove('show');
-            refreshCurrent();
-            toast('「' + quickName + '」 등록 완료');
-          });
+          btn.addEventListener('click', () => registerStore(quickName, quickDong, '자유입력'));
           wrap.appendChild(btn);
         } else {
           empty.textContent = '「' + quickName + '」은(는) 이미 등록되어 있어요.';
@@ -1924,15 +2495,21 @@ function renderStoreSearch(q) {
     }
     return;
   }
-  const regIds = registeredIds();   // "밥장부 등록" 배지 — 지역 등록 목록(세션 캐시)과 대조
-  for (const { s, done } of list) {
+  const regIds = registeredIds();   // "밥장부 쓰는 가게" 배지 — 지역 등록 목록(세션 캐시)과 대조
+  for (const { s, done, kind } of list) {
     const div = document.createElement('div');
     div.className = 'sr-item' + (done ? ' registered' : '');
     div.innerHTML = '<b></b><span class="sr-dong"></span>' + (done ? ' <span style="font-size:12px;">✔ 등록됨</span>' : '') + '<span class="sr-addr"></span>';
     div.querySelector('b').textContent = s.name;
     div.querySelector('.sr-dong').textContent = s.dong || '';
+    if (kind === 'sample') {
+      const ex = document.createElement('span'); ex.className = 'sr-sample'; ex.textContent = '예시';
+      div.querySelector('.sr-dong').after(ex);
+    }
     if (s.restaurantId && regIds.has(String(s.restaurantId))) {
-      const bj = document.createElement('span'); bj.className = 'sr-bapjang'; bj.textContent = '밥장부 받음';
+      // 이 가게가 밥장부(음식점용)를 쓴다는 뜻일 뿐 — 내 기록과 연동되지는 않는다
+      const bj = document.createElement('span'); bj.className = 'sr-bapjang'; bj.textContent = '밥장부 쓰는 가게';
+      bj.title = '이 음식점이 밥장부 앱을 써요. 내 개인 기록과 자동으로 이어지지는 않아요';
       div.querySelector('.sr-dong').after(bj);
     }
     const map = naverLinkEl(s.name, s.address ? s.address.split(/\s+/).slice(0, 3).join(' ') : (db.settings.region || '') + ' ' + (s.dong || ''));
@@ -1940,10 +2517,7 @@ function renderStoreSearch(q) {
     if (s.address) div.querySelector('.sr-addr').textContent = s.address;
     div.addEventListener('click', () => {
       if (done) { toast('이미 등록된 음식점이에요'); return; }
-      addStore(s.name, s.dong, '검색', s.restaurantId ? { restaurantId: s.restaurantId } : null);
-      document.getElementById('modal-store').classList.remove('show');
-      refreshCurrent();
-      toast('「' + s.name + '」 등록 완료');
+      registerStore(s.name, s.dong, '검색', s.restaurantId ? { restaurantId: s.restaurantId } : null);
     });
     wrap.appendChild(div);
   }
@@ -1953,19 +2527,15 @@ document.getElementById('store-search').addEventListener('input', e => {
   const v = e.target.value;
   // 검색어가 바뀌어 진행 중인 동네 순회와 안 맞으면 그 순회를 중단한다(호출 낭비 방지)
   const dq2 = dongQueryOf(v.trim());
-  if (dongScan.status !== 'idle' && (!dq2 || dq2.key !== dongScan.key)) { dongScan.seq++; dongScan.status = 'idle'; dongScan.key = ''; dongScan.items = []; }
-  renderStoreSearch(v);                                   // 즉시: 로컬(등록분·캐시·샘플)
+  if (dongScan.status !== 'idle' && (!dq2 || dq2.key !== dongScan.key)) resetDongScan();
+  renderStoreSearch(v);                                   // 즉시: 로컬(등록분·캐시·예시)
   liveTimer = setTimeout(() => triggerLiveSearch(v), 350); // 350ms 디바운스 후 실시간 조회
 });
 document.getElementById('btn-store-free-add').addEventListener('click', () => {
   const name = document.getElementById('store-free-name').value.trim();
   const dong = document.getElementById('store-free-dong').value.trim();
   if (!name) { toast('음식점명을 입력해 주세요'); return; }
-  if (findStoreByName(name)) { toast('이미 등록된 음식점이에요'); return; }
-  addStore(name, dong, '자유입력');
-  document.getElementById('modal-store').classList.remove('show');
-  refreshCurrent();
-  toast('「' + name + '」 등록 완료');
+  registerStore(name, dong, '자유입력');
 });
 document.getElementById('btn-store-close').addEventListener('click', () => {
   document.getElementById('modal-store').classList.remove('show');
@@ -1991,15 +2561,80 @@ function refreshCurrent() {
 /* =====================================================
    백업 · 복원 · 지역변경 · 초기화
 ===================================================== */
-document.getElementById('btn-backup').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '밥장부백업_' + todayStr() + '.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
+function lastBackupDate() {
+  const v = lsGet(BACKUP_AT_KEY) || '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+}
+function daysBetween(a, b) {   // 'YYYY-MM-DD' 두 날 사이 일수
+  const p = s => { const m = s.split('-').map(Number); return new Date(m[0], m[1] - 1, m[2]).getTime(); };
+  return Math.round((p(b) - p(a)) / 86400000);
+}
+// 백업 알림: 기록이 있고, 마지막 백업(없으면 첫 음식점 등록일)에서 30일이 지났으면
+let backupReminderHidden = false;   // ✕는 이번 실행 동안만
+function backupReminderDue() {
+  if (!db.transactions.length) return false;
+  const base = lastBackupDate() || db.stores.map(s => s.createdAt).filter(Boolean).sort()[0] || '';
+  return !!base && daysBetween(base, todayStr()) >= 30;
+}
+function renderBackupReminder() {
+  const el = document.getElementById('home-backup-reminder');
+  if (!el) return;
+  el.innerHTML = '';
+  if (backupReminderHidden || !backupReminderDue()) return;
+  const last = lastBackupDate();
+  const d = document.createElement('div'); d.className = 'banner info'; d.id = 'backup-reminder';
+  const p = document.createElement('div');
+  p.textContent = last ? '마지막 백업(' + last + ') 뒤 30일이 지났어요. 폰을 잃어버리면 기록도 사라져요 — 백업 파일을 한 번 받아 두세요.'
+    : '아직 백업한 적이 없어요. 폰을 잃어버리면 기록도 사라져요 — 백업 파일을 한 번 받아 두세요.';
+  d.appendChild(p);
+  const row = document.createElement('div'); row.className = 'row';
+  const b = document.createElement('button'); b.className = 'btn small'; b.textContent = '지금 백업';
+  b.addEventListener('click', doBackup);
+  const x = document.createElement('button'); x.className = 'btn small gray'; x.textContent = '나중에';
+  x.addEventListener('click', () => { backupReminderHidden = true; renderBackupReminder(); });
+  row.appendChild(b); row.appendChild(x); d.appendChild(row);
+  el.appendChild(d);
+}
+function renderBackupInfo() {
+  const el = document.getElementById('mgmt-backup-info');
+  if (el) { const last = lastBackupDate(); el.textContent = last ? '마지막 백업: ' + last : '아직 백업한 적이 없어요 — 폰을 바꾸거나 잃어버릴 때를 대비해 받아 두세요'; }
+  const rs = document.getElementById('mgmt-rescue');
+  if (!rs) return;
+  rs.innerHTML = '';
+  const kept = lsGet(RESCUE_KEY);
+  if (kept) {
+    const d = document.createElement('div'); d.className = 'banner info';
+    const p = document.createElement('div'); p.textContent = '예전에 읽지 못한 기록 원본을 이 폰에 따로 보관하고 있어요.'; d.appendChild(p);
+    const row = document.createElement('div'); row.className = 'row';
+    const b = document.createElement('button'); b.className = 'btn small ghost'; b.id = 'btn-rescue-download'; b.textContent = '보관한 원본 내려받기';
+    b.addEventListener('click', () => { downloadText(kept, '밥장부_읽지못한원본_' + todayStr() + '.json'); toast('원본 파일을 내려받았어요'); });
+    row.appendChild(b); d.appendChild(row); rs.appendChild(d);
+  }
+}
+function renderRegionWarn() {
+  const el = document.getElementById('mgmt-region-warn');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!regionAmbiguous()) return;
+  const d = document.createElement('div'); d.className = 'banner info'; d.id = 'region-ambiguous';
+  const p = document.createElement('div');
+  p.textContent = '「' + db.settings.region + '」는 서울 말고 다른 도시에도 있어요. 동네 검색·우리 지역 목록을 쓰려면 지역을 "서울 ' + db.settings.region + '"처럼 다시 골라 주세요.';
+  d.appendChild(p);
+  const row = document.createElement('div'); row.className = 'row';
+  const b = document.createElement('button'); b.className = 'btn small'; b.textContent = '지역 다시 고르기';
+  b.addEventListener('click', openRegionModal);
+  row.appendChild(b); d.appendChild(row); el.appendChild(d);
+}
+
+function doBackup() {
+  downloadText(JSON.stringify(db, null, 2), '밥장부백업_' + todayStr() + '.json');
+  lsSet(BACKUP_AT_KEY, todayStr());
+  backupReminderHidden = false;
+  renderBackupReminder();
+  renderBackupInfo();
   toast('백업 파일을 내려받았어요');
-});
+}
+document.getElementById('btn-backup').addEventListener('click', doBackup);
 document.getElementById('btn-restore').addEventListener('click', () => {
   document.getElementById('restore-file').click();
 });
@@ -2007,44 +2642,131 @@ document.getElementById('restore-file').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      // 백업 파일은 외부 입력이다 — 필드 화이트리스트를 통과한 값만 받아들인다
-      const clean = sanitizeDB(JSON.parse(reader.result));
-      if (!clean) { toast('올바른 백업 파일이 아니에요'); return; }
-      const fresh = clean.db, dropped = clean.dropped;
-      if (dropped && fresh.stores.length === 0 && fresh.transactions.length === 0) {
-        toast('백업 파일 내용을 읽을 수 없어요 (형식이 맞지 않아요)'); return;
-      }
-      if (!confirm('현재 데이터를 백업 파일 내용으로 덮어쓸까요?\n(음식점 ' + fresh.stores.length + '곳, 기록 ' + fresh.transactions.length + '건'
-        + (dropped ? ', 형식 오류로 제외 ' + dropped + '건' : '') + ')')) return;
-      db = fresh;
-      saveDB();
-      refreshCurrent();
-      renderHistory();
-      toast(dropped ? '복원 완료 (형식이 맞지 않는 ' + dropped + '건은 제외했어요)' : '복원 완료');
-    } catch (err) { toast('파일을 읽지 못했어요'); }
+  reader.onload = async () => {
+    let clean;
+    try { clean = sanitizeDB(JSON.parse(reader.result)); } catch (err) { toast('파일을 읽지 못했어요'); return; }
+    // 백업 파일은 외부 입력이다 — 필드 화이트리스트를 통과한 값만 받아들인다
+    if (!clean) { toast('올바른 백업 파일이 아니에요'); return; }
+    const fresh = clean.db, dropped = clean.dropped;
+    if (dropped && fresh.stores.length === 0 && fresh.transactions.length === 0) {
+      toast('백업 파일 내용을 읽을 수 없어요 (형식이 맞지 않아요)'); return;
+    }
+    const negStores = [];
+    const bm = balanceMap(fresh.transactions);
+    for (const s of fresh.stores) { const b = bm.get(s.id) || 0; if (b < 0) negStores.push(s.name + ' ' + comma(b) + '원'); }
+    const lines = [
+      { text: '지금 이 폰: 음식점 ' + db.stores.length + '곳 · 기록 ' + db.transactions.length + '건', cls: 'sub2' },
+      { text: '→ 백업 파일: 음식점 ' + fresh.stores.length + '곳 · 기록 ' + fresh.transactions.length + '건', cls: '' },
+      { text: '지금 이 폰의 기록은 백업 파일 내용으로 바뀌어요. 되돌릴 수 없으니, 필요하면 먼저 [백업]을 받아 두세요.', cls: 'warn' }
+    ];
+    if (dropped) lines.push({ text: '백업 파일 중 ' + dropped + '건은 형식이 맞지 않아 빼고 가져와요.', cls: 'warn' });
+    if (negStores.length) lines.push({ text: '이 백업에는 잔액이 마이너스인 음식점이 있어요: ' + negStores.slice(0, 5).join(', ') + (negStores.length > 5 ? ' 외 ' + (negStores.length - 5) + '곳' : ''), cls: 'warn' });
+    const yes = await askConfirm({ title: '백업 파일로 바꿀까요?', lines, ok: '백업 파일로 바꾸기', cancel: '그대로 두기', danger: true });
+    if (!yes) return;
+    const snap = snapDB();
+    db = fresh;
+    if (!saveDB(snap)) { refreshCurrent(); return; }
+    nlPending = null; renderNLConfirm();
+    refreshCurrent();
+    renderHistory();
+    toast(dropped ? '복원 완료 (형식이 맞지 않는 ' + dropped + '건은 제외했어요)' : '복원 완료');
   };
   reader.readAsText(file);
   e.target.value = '';
 });
-document.getElementById('btn-change-region').addEventListener('click', () => {
-  const r = prompt('새 이용 지역(시·군·구)을 입력해 주세요', db.settings.region || '');
-  if (r === null) return;
-  const region = safeText(r, LIMIT.region);
-  if (!region) { toast('지역을 입력해 주세요'); return; }
+
+/* ── 지역 변경: 기기 기본 팝업 대신 처음 설정과 같은 목록에서 고른다 ── */
+function regionFromSelect(selId, freeId) {
+  const sel = document.getElementById(selId).value;
+  return safeText(sel === '__free__' ? document.getElementById(freeId).value : sel, LIMIT.region);
+}
+function openRegionModal() {
+  const sel = document.getElementById('region-select');
+  sel.innerHTML = document.getElementById('setup-region').innerHTML;
+  const cur = db.settings.region || '';
+  const opts = [...sel.options].map(o => o.value);
+  const guide = document.getElementById('region-guide');
+  guide.textContent = '';
+  if (opts.includes(cur)) sel.value = cur;
+  else if (SEOUL_GUS.includes(cur) && !AMBIGUOUS_GUS.includes(cur) && opts.includes('서울 ' + cur)) sel.value = '서울 ' + cur;
+  else if (AMBIGUOUS_GUS.includes(cur)) {
+    sel.value = '__free__';
+    document.getElementById('region-free').value = '';
+    guide.textContent = '「' + cur + '」는 여러 도시에 있어요. 서울이면 목록에서 "서울 ' + cur + '"를, 다른 도시면 "부산 ' + cur + '"처럼 직접 적어 주세요.';
+  } else { sel.value = '__free__'; document.getElementById('region-free').value = cur; }
+  document.getElementById('region-free-wrap').style.display = sel.value === '__free__' ? 'block' : 'none';
+  document.getElementById('modal-region').classList.add('show');
+}
+document.getElementById('region-select').addEventListener('change', e => {
+  document.getElementById('region-free-wrap').style.display = e.target.value === '__free__' ? 'block' : 'none';
+});
+document.getElementById('btn-region-save').addEventListener('click', () => {
+  const region = regionFromSelect('region-select', 'region-free');
+  if (!region) { toast('지역을 고르거나 적어 주세요'); return; }
+  const snap = snapDB();
   db.settings.region = region;
-  saveDB();
-  renderHistory();
+  if (!saveDB(snap)) return;
+  document.getElementById('modal-region').classList.remove('show');
+  regList.key = ''; regList.status = 'idle';   // 우리 지역 목록·동네 자료를 새 지역으로
+  refreshCurrent();
   toast('지역을 「' + db.settings.region + '」(으)로 변경했어요');
 });
-document.getElementById('btn-reset').addEventListener('click', () => {
-  if (!confirm('모든 데이터(음식점·기록·설정)를 삭제할까요?\n삭제 후 되돌릴 수 없어요.')) return;
-  if (!confirm('정말 삭제할까요? 백업을 먼저 받는 것을 권장해요.')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  db = { settings: { region: null }, stores: [], transactions: [] };
+document.getElementById('btn-region-close').addEventListener('click', () => document.getElementById('modal-region').classList.remove('show'));
+document.getElementById('btn-change-region').addEventListener('click', openRegionModal);
+
+document.getElementById('btn-reset').addEventListener('click', async () => {
+  const yes1 = await askConfirm({
+    title: '모든 기록을 지울까요?',
+    lines: [{ text: '음식점·기록·설정이 이 폰에서 모두 지워져요. 되돌릴 수 없어요.', cls: 'warn' }, '지우기 전에 [백업]을 먼저 받아 두는 것을 권해요.'],
+    ok: '다음', cancel: '그대로 두기', danger: true
+  });
+  if (!yes1) return;
+  const yes2 = await askConfirm({
+    title: '정말 지울까요?',
+    lines: ['음식점 ' + db.stores.length + '곳 · 기록 ' + db.transactions.length + '건이 사라져요.'],
+    ok: '모두 지우기', cancel: '그대로 두기', danger: true
+  });
+  if (!yes2) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* 무시 */ }
+  db = EMPTY_DB();
+  nlPending = null; renderNLConfirm();
   showScreen('screen-setup');
   toast('초기화했어요');
+});
+
+/* ── 앱 안 확인창 버튼 ── */
+document.getElementById('ask-ok').addEventListener('click', () => closeAsk(true));
+document.getElementById('ask-cancel').addEventListener('click', () => closeAsk(false));
+document.getElementById('modal-ask').addEventListener('click', e => { if (e.target.id === 'modal-ask') closeAsk(false); });
+
+/* ── 기록 저장 뒤: 브라우저에 "이 기록은 지우지 말아 달라"고 한 번 요청 ── */
+let persistAsked = false;
+function afterRecordSaved() {
+  if (persistAsked) return;
+  persistAsked = true;
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(p => (p ? true : navigator.storage.persist())).catch(() => {});
+    }
+  } catch (_) { /* 지원하지 않으면 무시 */ }
+}
+
+/* ── 다른 탭·창에서 바뀐 장부를 그대로 덮어쓰지 않게: 바뀌면 다시 읽는다 ── */
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY && e.key !== null) {
+    if (e.key === BACKUP_AT_KEY) { renderBackupInfo(); renderBackupReminder(); }
+    return;
+  }
+  loadDB();
+  renderBanner();
+  nlPending = null; renderNLConfirm();
+  if (txEditId && !db.transactions.some(x => x.id === txEditId)) document.getElementById('modal-tx').classList.remove('show');
+  const active = document.querySelector('.screen.active');
+  if (!db.settings.region) { if (!active || active.id !== 'screen-setup') showScreen('screen-setup'); }
+  else if (active && active.id === 'screen-setup') showScreen('screen-home');
+  else refreshCurrent();
+  if (document.getElementById('history-wrap').style.display !== 'none') renderHistory();
+  toast('다른 창에서 바뀐 기록을 다시 불러왔어요');
 });
 
 /* =====================================================
@@ -2055,6 +2777,7 @@ document.querySelectorAll('#tabbar button').forEach(b => {
 });
 
 loadDB();
+renderBanner();
 showScreen(db.settings.region ? 'screen-home' : 'screen-setup');
 </script>
 </body>

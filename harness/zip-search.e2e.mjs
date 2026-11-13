@@ -27,6 +27,8 @@ const ok = (c, m) => { if (c) { pass++; console.log('✅ ' + m); } else { fail++
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
+// 외부 요청 차단 — 목으로 대신하지 않은 요청은 모두 끊는다(라이브 서버·zipmap에 닿지 않게). 아래 목 route가 먼저 잡는다.
+await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(String(u)), route => route.abort());
 const seen = [];
 const ZIP_ROWS = [
   { restaurant_id: '3040000-101-2026-00283', name: '도쿄오므라이스 광진본점', address: '서울특별시 광진구 광나루로20길 13-10, 1층 (화양동)', status: '영업/정상', zip: '05021' },
