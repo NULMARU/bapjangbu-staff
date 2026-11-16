@@ -3,7 +3,10 @@
 // 중계 서버 API(다른 출처)는 절대 캐시하지 않고 항상 네트워크로 보낸다.
 // 캐시에는 "정상 응답(2xx) + 같은 출처(basic)"만 쓴다 — 배포 중 404가 한 번 나면
 // 오프라인 앱이 오류 페이지로 바뀌어 버리는 캐시 오염 사고를 막는다.
-const CACHE = 'bapjangbu-staff-v8';
+// 이 앱의 캐시는 모두 이 접두사로 시작한다. 정리할 때 이 접두사의 옛 판만 지운다 —
+// 같은 출처(예: 옛 nulmaru.github.io)에 다른 앱의 캐시가 있어도 건드리지 않는다(beta.60).
+const CACHE_PREFIX = 'bapjangbu-staff-';
+const CACHE = 'bapjangbu-staff-v9';
 // 앱 본체(HTML)는 네트워크를 먼저 기다리되, 느린 망(가게 지하·엘리베이터)에서 하염없이 기다리지 않게
 // 3.5초가 지나면 마지막 정상 캐시로 연다. 네트워크 응답이 늦게라도 오면 캐시는 그때 새것으로 바뀐다.
 const NAV_TIMEOUT_MS = 3500;
@@ -27,7 +30,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

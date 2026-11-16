@@ -523,7 +523,7 @@ await section('F-16 글자 크기', async () => {
 await section('F-17 서비스워커(정적 검사)', async () => {
   const sw = readFileSync(ROOT + '/sw.js', 'utf-8');
   ok(/3500/.test(sw) && /Promise\.race/.test(sw), 'HTML은 3.5초 기다린 뒤 캐시로 연다');
-  ok(/bapjangbu-staff-v8/.test(sw), '캐시 이름을 v8로 올렸다');
+  ok(/bapjangbu-staff-v(\d+)/.test(sw) && +sw.match(/bapjangbu-staff-v(\d+)/)[1] >= 8, '캐시 이름을 v8 이상으로 올렸다');
 });
 
 /* ================= F-18 백업 ================= */

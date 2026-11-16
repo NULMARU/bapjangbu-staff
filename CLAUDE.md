@@ -64,6 +64,17 @@
 - 문장 입력 금액·날짜 해석은 `scanAmounts`/`extractNLDate`. 금액이 둘 이상이거나 숫자 조각이 남으면 금액을 정하지 않는다.
 - 검증: `harness/beta55.e2e.mjs`(136검사, `STAFF_ROOT=<사본>`으로 다른 사본도 돌릴 수 있음). 모든 하니스는 127.0.0.1 밖 요청을 끊는다.
 
+## beta.60 전수 검토 반영(2026-11-16, sw v9) — 바꾸면 안 되는 것
+- 저장 형식·키는 그대로(새 키 없음). 전체 초기화는 `_rescue`·`_backup_at`까지 지우고, 하나라도 남으면 "초기화했어요"라고 하지 않는다(`wipeAllStorage`).
+- [읽지 못한 원본 내려받기]는 앱 안 창 "파일이 보이나요?"에 [네, 보여요]를 받아야 `writeLocked`를 푼다(브라우저는 다운로드 완료를 알려주지 않는다).
+- 문장 입력: 문장을 고치거나(input)·말로 다시 입력하거나·재인식이 실패하면 `nlPending`을 버린다. 충전 말과 사용 말이 함께면 `type=null`(사용자가 고름),
+  같은 상호 여러 지점은 문장의 동 이름으로 가리고 못 가리면 `storeChoices`(지점 고름), 날짜를 찾은 뒤에도 모르는 날짜 말이 남으면 `dateWarn='conflict'`(날짜 칸에서 고름).
+  '지난달/저번 달/이번 달 N일'은 계산한다.
+- 문장에서 짐작한 이름(`freeName`)은 검색창에 채우기만 한다(`prefillQuery`) — [찾기]를 눌러야 서버에 묻는다.
+- 검색 캐시 키는 `지역|검색어`(`liveKey`), 지역이 바뀌면 `resetLiveSearch()`로 캐시·진행 중 요청·동네 순회를 버린다.
+- 서비스워커는 `bapjangbu-staff-` 접두사의 옛 캐시만 지운다. 동네 전체 목록은 200곳씩(`DONG_SCAN_PAGE`) — 상한에 닿으면 범위 좁히기 안내 + [다음 200곳 더 찾기].
+- 검증: `harness/beta60.e2e.mjs`(78검사, `STAFF_ROOT=<사본>` 지원).
+
 ## 데이터 구조 (localStorage 키: bapjangbu_staff_v1)
 - 설정: { region }
 - 음식점: { id, name, dong, source(검색/자유입력), createdAt }

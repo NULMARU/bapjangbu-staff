@@ -279,6 +279,9 @@
   .confirm-card .c-warn { display: flex; gap: 6px; font-size: 13px; color: var(--dancheong); margin-top: 10px; line-height: 1.55; }
   .confirm-card .c-note { display: flex; gap: 6px; font-size: 13px; color: var(--ink-soft); margin-top: 10px; line-height: 1.55; }
   .confirm-card .c-warn .i, .confirm-card .c-note .i { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  .confirm-card .c-pick { flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .confirm-card .c-pick .btn.small { padding: 9px 12px; }
+  .confirm-card input[type="date"] { width: 100%; max-width: 220px; }
 
   /* ===== ② 입력 ===== */
   .input-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
@@ -995,12 +998,22 @@ function renderBanner() {
     d.id = 'banner-rescue';
     const row = document.createElement('div'); row.className = 'row';
     const dl = document.createElement('button'); dl.className = 'btn small'; dl.textContent = '읽지 못한 원본 내려받기';
-    dl.addEventListener('click', () => {
-      downloadText(rescue.raw, '밥장부_읽지못한원본_' + todayStr() + '.json');
-      writeLocked = false;   // 원본이 파일로 남았으니 이제 저장해도 된다
+    dl.addEventListener('click', async () => {
+      const fname = '밥장부_읽지못한원본_' + todayStr() + '.json';
+      downloadText(rescue.raw, fname);
+      if (!writeLocked) { toast('원본 파일을 내려받았어요'); return; }
+      // 브라우저는 내려받기가 끝났는지(취소했는지) 알려주지 않는다 — 파일이 보이는지 사람에게 확인한 뒤에만 잠금을 푼다
+      const yes = await askConfirm({
+        title: '파일이 보이나요?',
+        lines: ['다운로드 목록이나 파일 앱에서 「' + fname + '」을(를) 찾아보세요.',
+          { text: '파일이 보일 때만 [네, 보여요]를 눌러 주세요. 그 뒤에는 저장을 다시 시작해서 원래 기록이 바뀔 수 있어요.', cls: 'warn' }],
+        ok: '네, 보여요', cancel: '아직 안 보여요'
+      });
+      if (!yes) { toast('저장은 계속 멈춰 둘게요. 다시 내려받아 주세요'); return; }
+      writeLocked = false;   // 원본이 파일로 남은 것을 확인했으니 이제 저장해도 된다
       if (saveFailMsg) saveFailMsg = '';
       renderBanner();
-      toast('원본 파일을 내려받았어요');
+      toast('이제 저장할 수 있어요');
     });
     row.appendChild(dl);
     if (!writeLocked) {
@@ -1278,13 +1291,25 @@ function extractNLDate(text) {
     let dt = validYMD(today.getFullYear(), mo, dd);
     if (dt && dt > today) dt = validYMD(today.getFullYear() - 1, mo, dd);   // 앞으로 올 날이면 작년으로
     if (!dt) warn = 'invalid'; else date = ymdOf(dt);
+  } else if ((m = /(지난|저번|이번)\s*달\s*(\d{1,2})\s*일(?!\s*(?:전|치|분|간|동안|요일))/.exec(rest))) {
+    // '지난달 3일' — 날짜만 먼저 잡으면 이번 달 3일이 되고 '지난달'은 그대로 남는다(beta.60)
+    const dd = +m[2]; cut(m);
+    const back1 = m[1] !== '이번';
+    const base = new Date(today.getFullYear(), today.getMonth() - (back1 ? 1 : 0), 1);
+    const dt = validYMD(base.getFullYear(), base.getMonth() + 1, dd);
+    if (!dt) warn = 'invalid'; else if (dt > today) warn = 'future'; else date = ymdOf(dt);
   } else if ((m = /(?:^|[^\d.,])(\d{1,2})\s*일(?!\s*(?:전|치|분|간|동안|요일))/.exec(rest))) {
     const dd = +m[1]; cut(m, lead(m));
     let dt = validYMD(today.getFullYear(), today.getMonth() + 1, dd);
     if (dt && dt > today) { const pm = new Date(today.getFullYear(), today.getMonth() - 1, 1); dt = validYMD(pm.getFullYear(), pm.getMonth() + 1, dd); }
     if (!dt) warn = 'invalid'; else date = ymdOf(dt);
   }
-  if (!hit && (m = DATE_UNKNOWN_RE.exec(rest))) { cut(m); warn = 'unknown'; }
+  if ((m = DATE_UNKNOWN_RE.exec(rest))) {
+    // 날짜를 하나 찾았어도 알아듣지 못한 날짜 말이 남아 있으면(예: '지난주 3일') 어느 날인지 확정하지 않는다
+    // — 오늘로 두고, 확인 카드에서 날짜를 직접 고르게 한다
+    const had = hit; cut(m);
+    if (had) { warn = 'conflict'; date = ymdOf(today); } else warn = 'unknown';
+  }
   return { date, warn, rest };
 }
 // 등록된 음식점 이름을 문장에서 찾아 떼어낼 정규식(띄어쓰기 무시)
@@ -1322,8 +1347,10 @@ function parseNL(text) {
   result.amount = am.amount; result.amountAmbiguous = am.ambiguous; rest = am.rest;
 
   // --- 3) 유형 추출 (기본: 사용) ---
-  if (/충전|입금|넣었|채웠/.test(rest)) result.type = '충전';
-  else if (/사용|썼|씀|먹었|결제|계산|시켰/.test(rest)) result.type = '사용';
+  // 충전 말과 사용 말이 함께 있으면("충전한 돈으로 9000원 썼어") 어느 쪽인지 정하지 않고 사람이 고르게 한다(beta.60)
+  const chargeWord = /충전|입금|넣었|채웠/.test(rest), useWord = /사용|썼|씀|먹었|결제|계산|시켰/.test(rest);
+  if (chargeWord && useWord) { result.type = null; result.typeAmbiguous = true; }
+  else if (chargeWord) result.type = '충전';
   else result.type = '사용';
 
   // --- 4) 음식점 매칭 — 등록된 음식점만 허용 (미등록 가게 기록은 오류) ---
@@ -1374,15 +1401,28 @@ function parseNL(text) {
   }
   if (exactStore) { best = exactStore; bestSim = 1; }   // 이름이 문장에 그대로 있었다(0단계)
   if (best) {
+    // 같은 상호가 여러 동에 등록돼 있으면(미소김밥/중곡동·구의동) 문장의 동 이름으로 가린다.
+    // 못 가리면 먼저 등록한 곳으로 정하지 않고 지점을 고르게 한다(beta.60)
+    const same = db.stores.filter(s => normText(s.name) === normText(best.name));
+    if (same.length > 1) {
+      const textN = normText(text);
+      const byDong = same.filter(s => normText(s.dong) && textN.includes(normText(s.dong)));
+      if (byDong.length === 1) best = byDong[0];
+      else { result.storeChoices = byDong.length > 1 ? byDong : same; best = null; }
+    }
+  }
+  if (best) {
     result.store = best;
     result.fuzzy = bestSim < 1;   // 비슷한 이름 추정 매칭 → 확인 카드에 안내
+  } else if (result.storeChoices) {
+    result.fuzzy = bestSim < 1;
   } else {
     // 오류 안내용 호칭: "~에/에서" 앞 어절 우선, 없으면 가장 긴 후보 어절
     const candM = rest.match(/([가-힣A-Za-z0-9]{2,})\s*(?:에서|에)(?=\s|$)/);
     result.freeName = candM ? candM[1] : (words.slice().sort((a, b) => b.length - a.length)[0] || '');
   }
 
-  if (!result.amount && !result.store && !result.freeName) return null;
+  if (!result.amount && !result.store && !result.freeName && !result.storeChoices) return null;
   return result;
 }
 
@@ -1535,10 +1575,18 @@ let nlPending = null; // 확인 대기 중인 파싱 결과
 document.getElementById('btn-nl-parse').addEventListener('click', () => {
   const text = document.getElementById('nl-input').value;
   const r = parseNL(text);
-  if (!r) { toast('문장을 이해하지 못했어요. 예) 만리성에 27000원 충전'); return; }
+  // 다시 인식에 실패하면 예전 확인 카드를 남기지 않는다(예전 결과로 저장되지 않게)
+  if (!r) { dropNLPending(); toast('문장을 이해하지 못했어요. 예) 만리성에 27000원 충전'); return; }
   nlPending = r;
   renderNLConfirm();
 });
+// 확인 대기 결과 버리기 — 문장을 고치거나 말로 다시 입력하면 예전 인식 결과로 저장되지 않게 한다
+function dropNLPending() {
+  if (!nlPending) return;
+  nlPending = null;
+  renderNLConfirm();
+}
+document.getElementById('nl-input').addEventListener('input', dropNLPending);
 document.getElementById('nl-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-nl-parse').click(); }
 });
@@ -1581,6 +1629,7 @@ voiceBtn.addEventListener('click', () => {
     if (input.value.trim()) document.getElementById('btn-nl-parse').click();
   };
   setVoiceUI(true);
+  dropNLPending();
   input.value = '';
   try { voiceRec.start(); } catch (_) { setVoiceUI(false); toast('음성 인식을 시작할 수 없어요'); }
 });
@@ -1591,16 +1640,27 @@ function renderNLConfirm() {
   const r = nlPending;
   // 확인 카드를 띄운 뒤 다른 창·관리 화면에서 가게가 지워졌을 수 있다 — 지금 장부에서 다시 찾는다
   if (r.store && !getStore(r.store.id)) { r.freeName = r.store.name; r.store = null; r.fuzzy = false; }
+  // 같은 상호 여러 지점 — 지금 장부에 남아 있는 곳만 고를 수 있다
+  const choices = (r.storeChoices || []).filter(s => getStore(s.id));
+  if (r.storeChoices && choices.length < 2) {
+    if (!r.store && choices.length === 1) r.store = choices[0];
+    r.storeChoices = null;
+  }
+  const branchPick = !!(r.storeChoices && choices.length > 1);
   const bal = r.store ? storeBalance(r.store.id) : 0;
   const overMax = !!(r.amount && r.amount > MAX_AMOUNT);
   const overUse = !!(r.store && r.type === '사용' && r.amount && !overMax && r.amount > bal);   // 충전 잔액 초과 사용 금지
-  const storeName = r.store ? r.store.name : (r.freeName || '(인식 실패)');
-  const canSave = !!(r.store && r.amount && !overUse && !overMax);
+  const needDate = r.dateWarn === 'conflict' && !r.datePicked;
+  const storeName = r.store ? r.store.name : branchPick ? choices[0].name : (r.freeName || '(인식 실패)');
+  const canSave = !!(r.store && r.type && r.amount && !needDate && !overUse && !overMax);
   const W = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>';
   const I = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>';
+  const typeLabel = t => (t === '충전' ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>충전' : '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-meal"/></svg>사용');
 
   let warn = '';
-  if (!r.store) {
+  if (branchPick && !r.store) {
+    warn += '<div class="c-warn" data-w="branch">' + W + '<span>같은 이름의 음식점이 여러 곳이에요. 어느 지점인지 골라 주세요.</span></div>';
+  } else if (!r.store) {
     // 등록된 음식점만 기록 가능 — 미등록 가게는 오류로 안내
     warn += r.freeName
       ? '<div class="c-warn">' + W + '<span>「<span class="w-name"></span>」은(는) 등록된 음식점에 없어요. 먼저 음식점을 등록해 주세요.</span></div>'
@@ -1611,7 +1671,10 @@ function renderNLConfirm() {
     : '<div class="c-warn" data-w="amount">' + W + '<span>금액을 인식하지 못했어요. 문장을 고쳐 다시 인식해 주세요</span></div>';
   if (overMax) warn += '<div class="c-warn" data-w="max">' + W + '<span>금액은 1억 원까지만 기록할 수 있어요</span></div>';
   if (overUse) warn += '<div class="c-warn">' + W + '<span>충전 잔액(' + comma(bal) + '원)보다 많이 사용할 수 없어요</span></div>';
-  if (r.dateWarn) warn += '<div class="c-warn" data-w="date">' + W + '<span>' + (r.dateWarn === 'future'
+  if (!r.type) warn += '<div class="c-warn" data-w="type">' + W + '<span>충전 말과 사용 말이 함께 있어요. 충전인지 사용인지 골라 주세요.</span></div>';
+  if (r.dateWarn === 'conflict') {
+    if (needDate) warn += '<div class="c-warn" data-w="date">' + W + '<span>날짜를 정확히 알아듣지 못했어요. 날짜 칸에서 그날을 골라 주세요.</span></div>';
+  } else if (r.dateWarn) warn += '<div class="c-warn" data-w="date">' + W + '<span>' + (r.dateWarn === 'future'
     ? '앞으로 올 날짜는 기록할 수 없어 오늘(' + r.date + ')로 기록해요.'
     : '날짜 인식 못 함, 오늘(' + r.date + ')로 기록해요.') + ' 다른 날이면 「11월 3일」·「3일 전」처럼 말해 주세요.</span></div>';
   if (r.store && r.fuzzy) warn += '<div class="c-note">' + I + '<span>등록된 음식점 중 가장 비슷한 이름으로 인식했어요. 다른 가게라면 [취소]해 주세요.</span></div>';
@@ -1621,11 +1684,17 @@ function renderNLConfirm() {
     '<div class="card confirm-card">' +
       '<div class="c-title">' + (canSave ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>이렇게 기록할까요?' : W + '확인이 필요해요') + '</div>' +
       '<table>' +
-        '<tr><td>음식점</td><td><b></b><span class="sr-dong" style="color:var(--ink-soft);font-size:13px;"></span></td></tr>' +
-        '<tr><td>유형</td><td><span class="c-cell">' + (r.type === '충전' ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>충전' : '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-meal"/></svg>사용') + '</span></td></tr>' +
+        '<tr><td>음식점</td><td><b></b><span class="sr-dong" style="color:var(--ink-soft);font-size:13px;"></span>' +
+          (branchPick ? '<div class="row c-pick" id="nl-c-branch"></div>' : '') + '</td></tr>' +
+        '<tr><td>유형</td><td>' + (r.typeAmbiguous
+          ? '<div class="row c-pick" id="nl-c-type">' + ['사용', '충전'].map(t =>
+              '<button class="btn small' + (r.type === t ? '' : ' ghost') + '" data-pick-type="' + t + '" aria-pressed="' + (r.type === t) + '">' + typeLabel(t) + '</button>').join('') + '</div>'
+          : '<span class="c-cell">' + typeLabel(r.type) + '</span>') + '</td></tr>' +
         '<tr><td>금액</td><td><b id="nl-c-amount">' + (r.amount ? comma(r.amount) + '원' : '-') + '</b></td></tr>' +
         (r.store ? '<tr><td>잔액</td><td>' + comma(bal) + '원</td></tr>' : '') +
-        '<tr><td>날짜</td><td id="nl-c-date">' + r.date + '</td></tr>' +
+        (r.dateWarn === 'conflict'
+          ? '<tr><td>날짜</td><td><input type="date" id="nl-c-date-input" max="' + todayStr() + '" value="' + (r.datePicked ? r.date : '') + '" aria-label="날짜 고르기"></td></tr>'
+          : '<tr><td>날짜</td><td id="nl-c-date">' + r.date + '</td></tr>') +
       '</table>' + warn +
       '<div class="row" style="margin-top:12px;">' +
         (canSave ? '<button class="btn small" id="btn-nl-save">저장</button>' : '') +
@@ -1637,12 +1706,34 @@ function renderNLConfirm() {
   if (r.store && r.store.dong) wrap.querySelector('.sr-dong').textContent = ' ' + r.store.dong;
   const wName = wrap.querySelector('.w-name');
   if (wName) wName.textContent = r.freeName;
+  // 지점 고르기(같은 상호 여러 곳) — 이름·동은 사용자 입력이라 textContent로만 쓴다
+  const branchRow = document.getElementById('nl-c-branch');
+  if (branchRow) for (const s of choices) {
+    const b = document.createElement('button');
+    const on = !!(r.store && r.store.id === s.id);
+    b.className = 'btn small' + (on ? '' : ' ghost');
+    b.dataset.pickStore = s.id;
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = s.dong ? s.dong : '동 없음';
+    b.addEventListener('click', () => { r.store = getStore(s.id) || null; r.fuzzy = false; renderNLConfirm(); });
+    branchRow.appendChild(b);
+  }
+  wrap.querySelectorAll('[data-pick-type]').forEach(b => b.addEventListener('click', () => {
+    r.type = b.dataset.pickType; renderNLConfirm();
+  }));
+  const dateIn = document.getElementById('nl-c-date-input');
+  if (dateIn) dateIn.addEventListener('change', () => {
+    const err = checkInputDate(dateIn.value);
+    if (err) { toast(err); r.datePicked = false; renderNLConfirm(); return; }
+    r.date = dateIn.value; r.datePicked = true; renderNLConfirm();
+  });
 
   const saveBtn = document.getElementById('btn-nl-save');
   if (saveBtn) saveBtn.addEventListener('click', () => {
     // 저장 시점 재검증 — 확인 카드 표시 뒤 가게가 지워졌거나(다른 창·관리 화면) 잔액이 바뀌었을 수 있다
     const store = r.store && getStore(r.store.id);
     if (!store) { toast('그 음식점이 지금 장부에 없어요. 다시 인식해 주세요'); renderNLConfirm(); return; }
+    if (!r.type || (r.dateWarn === 'conflict' && !r.datePicked)) { renderNLConfirm(); return; }
     const amtErr = checkAmount(r.amount);
     if (amtErr) { toast(amtErr); renderNLConfirm(); return; }
     if (checkInputDate(r.date)) { r.date = todayStr(); r.dateWarn = 'unknown'; renderNLConfirm(); return; }
@@ -1667,13 +1758,14 @@ function renderNLConfirm() {
   });
   const regBtn = document.getElementById('btn-nl-register');
   if (regBtn) regBtn.addEventListener('click', () => {
-    // 등록 모달을 열고 인식된 가게 이름으로 바로 검색해 줌
+    // 등록 모달을 열고 문장에서 짐작한 이름을 검색창에 채워 두기만 한다.
+    // 짐작한 말은 사람 이름일 수도 있다 — 사용자가 [찾기]를 눌러야 서버에 묻는다(beta.60)
     openStoreModal();
     const q = r.freeName || '';
     if (q) {
       document.getElementById('store-search').value = q;
+      prefillQuery = q;
       renderStoreSearch(q);
-      triggerLiveSearch(q);
     }
   });
   document.getElementById('btn-nl-cancel').addEventListener('click', () => {
@@ -1992,6 +2084,7 @@ function openStoreModal() {
   document.getElementById('store-free-dong').value = '';
   live.token = ''; live.items = []; live.status = 'idle'; liveSeq++;  // 이전 검색 상태 초기화
   resetDongScan();                                                     // 동네 순회도 초기화
+  prefillQuery = '';
   renderStoreSearch('');
   fetchRegisteredList();  // 우리 지역 "밥장부 받는 음식점" 목록(세션 캐시)
   // 동네 이름 판정용 zipmap을 미리 불러 둔다 — 다 불러오면 지금 검색어로 다시 그린다
@@ -2044,8 +2137,18 @@ function storeMatchScore(store, tokens) {
 // --- 공공데이터 실시간 조회 ---
 // live 상태: idle(입력 대기) / loading / ok / error(오프라인 등 → 내장 샘플 폴백)
 const live = { token: '', items: [], status: 'idle' };
-const liveCache = new Map();   // 검색 토큰 → 결과 (세션 내 캐시)
+// "지역|검색어" → 결과 (세션 내 캐시). 결과는 그때 지역으로 걸러 둔 것이라 지역이 다르면 다시 묻는다(beta.60)
+const liveCache = new Map();
 let liveTimer = null, liveSeq = 0;
+let prefillQuery = '';         // 문장에서 짐작해 검색창에 채운 이름 — [찾기]를 누르기 전에는 서버에 묻지 않는다
+function liveKey(token) { return (db.settings.region || '') + '|' + token; }
+// 지역이 바뀌면: 캐시를 비우고 진행 중인 검색·동네 순회를 무효로 한다(늦게 온 옛 지역 결과가 화면에 그려지지 않게)
+function resetLiveSearch() {
+  clearTimeout(liveTimer);
+  liveCache.clear();
+  live.token = ''; live.items = []; live.status = 'idle'; liveSeq++;
+  resetDongScan();
+}
 
 function regionTokens() {
   return (db.settings.region || '').trim().split(/\s+/).filter(Boolean).map(t => SIDO_FULL[t] || t);
@@ -2111,13 +2214,17 @@ function looksLikeDong(t) {
 /* 동네 순회 상태. 실패한 구역은 '가게 없음'이 아니다(본체 앱 beta.52와 같은 원칙):
    다시 줄에 세우고(구역당 3번까지), 429(서버 분당 한도)면 잠깐 쉬었다 잇는다.
    끝내 확인하지 못한 구역은 failed에 따로 세어 정직하게 알리고 [다시 찾기]를 준다. */
+// 동네 전체 목록은 한 번에 200곳씩 보여 준다(DONG_SCAN_PAGE). 200곳을 넘으면 멈추고 "범위 좁히기 / 다음 200곳 더 찾기"를 준다 —
+// 예전에는 상한에 닿은 뒤 [계속 찾기]를 눌러도 상한 검사에 바로 걸려 아무것도 하지 않았다(beta.60).
+const DONG_SCAN_PAGE = 200;
 const dongScan = { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '', seq: 0,
-  zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null };
+  zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null, cap: DONG_SCAN_PAGE };
 function resetDongScan() {
   dongScan.seq++;
   Object.assign(dongScan, { key: '', status: 'idle', label: '', done: 0, total: 0, items: [], msg: '',
-    zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null });
+    zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq: null, cap: DONG_SCAN_PAGE });
 }
+function dongCapReached() { return dongScan.items.length >= dongScan.cap; }
 const ZIP_SCAN_MAX_TRIES = 3, ZIP_SCAN_WAIT_SEC = [20, 30, 45];
 function zipScanWaitSec(i) {
   const o = (E2E_HOOKS && Array.isArray(window.__zipScanWaitSec) && window.__zipScanWaitSec.length) ? window.__zipScanWaitSec : ZIP_SCAN_WAIT_SEC;
@@ -2139,7 +2246,7 @@ async function runDongScan(dq, resume) {
   const seq = ++dongScan.seq;
   if (!resume) {
     Object.assign(dongScan, { key: dq.key, status: 'loading', items: [], msg: '', done: 0, total: 0, label: dq.dong,
-      zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq });
+      zips: [], tries: {}, failed: [], waitLeft: 0, waits: 0, stopped: false, seen: new Set(), dq, cap: DONG_SCAN_PAGE });
     repaintSearch();
     let r;
     try { r = await zipsForDong(dq.dong); } catch (_) { r = { msg: '동네 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; }
@@ -2150,11 +2257,13 @@ async function runDongScan(dq, resume) {
     // 이어 찾기: 확인하지 못했던 구역을 다시 줄에 세운다(시도 횟수도 새로 센다)
     for (const z of dongScan.failed) { dongScan.tries[z] = 0; dongScan.zips.push(z); }
     dongScan.failed = []; dongScan.stopped = false; dongScan.waits = 0;
+    // 보여 줄 상한에 닿아 멈췄던 것이면 다음 200곳까지 이어 받는다
+    if (dongCapReached()) dongScan.cap = dongScan.items.length + DONG_SCAN_PAGE;
   }
   dongScan.status = 'scanning'; dongScan.waitLeft = 0;
   repaintSearch();
   const foundBase = dongScan.items.length;
-  const enough = () => (dq.name && dongScan.items.length > foundBase) || dongScan.items.length >= 200;
+  const enough = () => (dq.name && dongScan.items.length > foundBase) || dongCapReached();
   while (dongScan.zips.length && !dongScan.stopped && !enough()) {
     const batch = dongScan.zips.splice(0, 3);
     const rs = await Promise.all(batch.map(z => relayFetchRaw(dq.name || '', '', z)));
@@ -2217,11 +2326,13 @@ async function relayFetch(q, regionCode, zip) {
   return r.rows;
 }
 async function fetchLiveStores(token) {
-  if (liveCache.has(token)) return liveCache.get(token);
+  const cacheKey = liveKey(token);   // 묻기 시작한 때의 지역으로 키를 정한다
+  if (liveCache.has(cacheKey)) return liveCache.get(cacheKey);
   // 우편번호 5자리로 찾기 — 공공데이터가 한글 검색어를 못 받는 기간(2026-08~)에도 동작하는 경로다.
   // 이름 검색이 0건이라 못 찾을 때 쓰라고 화면에서 안내한다.
   const zipMode = isZipQuery(token);
   const code = REGION_CODES[regionGu()];
+  const toks = zipMode ? [] : regionTokens();   // 우편번호는 사용자가 콕 집은 것이라 지역 필터를 걸지 않는다 (지역은 묻기 시작한 때 것)
   let rows = [];
   if (zipMode) {
     rows = await relayFetch('', '', token.trim());
@@ -2229,7 +2340,6 @@ async function fetchLiveStores(token) {
     if (code) { try { rows = await relayFetch(token, code); } catch (_) { rows = []; } }
     if (rows.length === 0) rows = await relayFetch(token, '');   // 코드 미지원·불일치 폴백: 이름 검색
   }
-  const toks = zipMode ? [] : regionTokens();   // 우편번호는 사용자가 콕 집은 것이라 지역 필터를 걸지 않는다
   const out = [];
   const seen = new Set();
   for (const r of rows) {
@@ -2240,7 +2350,7 @@ async function fetchLiveStores(token) {
     seen.add(key);
     out.push({ name: r.name, dong: dongFromAddress(addr), address: addr, restaurantId: r.restaurant_id || '' });
   }
-  liveCache.set(token, out);
+  liveCache.set(cacheKey, out);
   return out;
 }
 /* ── 네이버 지도 확인 링크(참고용) ──
@@ -2343,9 +2453,9 @@ function triggerLiveSearch(q) {
   const apiToken = tokens.filter(t => !/^[ㄱ-ㅎ]+$/.test(t) && t.length >= 2)
     .sort((a, b) => b.length - a.length)[0] || '';
   if (!apiToken) { live.status = 'idle'; live.token = ''; live.items = []; return; }
-  if (live.token === apiToken && live.status === 'ok') return;
+  if (live.token === liveKey(apiToken) && live.status === 'ok') return;
   const seq = ++liveSeq;
-  live.token = apiToken; live.status = 'loading';
+  live.token = liveKey(apiToken); live.status = 'loading';
   renderStoreSearch(document.getElementById('store-search').value);
   fetchLiveStores(apiToken).then(items => {
     if (seq !== liveSeq) return;                       // 더 최신 검색이 시작됨
@@ -2415,6 +2525,14 @@ function renderStoreSearch(q) {
   list.sort((a, b) => (a.done - b.done) || (b.score - a.score));
 
   wrap.innerHTML = '';
+  // 문장에서 짐작해 채운 이름 — 사용자가 [찾기]를 누르기 전에는 서버에 묻지 않는다
+  const prefillWait = !!(prefillQuery && q === prefillQuery.trim() && live.status === 'idle');
+  if (prefillWait) {
+    const st = statusLine(wrap, 'i-search', '문장에서 짐작한 이름이에요. 가게 이름이 맞으면 [찾기]를 눌러 주세요. 아니면 고쳐 적어 주세요.');
+    st.id = 'sr-prefill-note';
+    const b = scanButton(wrap, '「' + q + '」 찾기', runPrefillSearch);
+    b.id = 'btn-sr-prefill-find';
+  }
   if (live.status === 'loading') {
     statusLine(wrap, 'i-search', zipQ ? '우편번호로 음식점을 찾는 중…' : ((regionGu() || '지역') + ' 실제 음식점을 찾는 중…'));
   }
@@ -2446,11 +2564,14 @@ function renderStoreSearch(q) {
   // 동네 순회가 끝났는데 확인하지 못한 구역·남은 구역이 있으면 정직하게 알린다("전체를 살펴봤다"고 하지 않는다)
   const dongDone = dongActive && dongScan.status === 'done';
   if (dongDone && (failedN || remainN)) {
-    const st = statusLine(wrap, 'i-warn', failedN
+    const capHit = dongCapReached() && !dq.name;
+    const st = statusLine(wrap, 'i-warn', capHit
+      ? '『' + label + '』에서 ' + dongScan.items.length + '곳을 찾아 여기서 멈췄어요(' + dongScan.done + '/' + dongScan.total + ' 구역). 찾는 가게가 없으면 가게 이름을 함께 넣어 보세요 (예: ' + dq.dong + ' 불고기). 아니면 아래 버튼으로 다음 ' + DONG_SCAN_PAGE + '곳을 더 찾아요.'
+      : failedN
       ? '『' + label + '』 ' + dongScan.done + '/' + dongScan.total + ' 구역을 살펴봤어요. ' + failedN + '개 구역은 서버가 바빠 확인하지 못했어요. 잠시 뒤 아래 버튼으로 마저 찾아 주세요.'
       : '『' + label + '』 ' + dongScan.done + '/' + dongScan.total + ' 구역을 살펴봤어요. 남은 ' + remainN + '개 구역을 더 찾아볼 수 있어요.', 'dong-unchecked');
     st.id = 'dong-unchecked';
-    scanButton(wrap, failedN ? '확인 못 한 ' + failedN + '개 구역 다시 찾기' : '남은 ' + remainN + '개 구역 계속 찾기', () => runDongScan(dongScan.dq || dq, true));
+    scanButton(wrap, capHit ? '다음 ' + DONG_SCAN_PAGE + '곳 더 찾기 (남은 ' + remainN + '개 구역)' : failedN ? '확인 못 한 ' + failedN + '개 구역 다시 찾기' : '남은 ' + remainN + '개 구역 계속 찾기', () => runDongScan(dongScan.dq || dq, true));
   }
 
   if (!q && list.length === 0) {
@@ -2469,9 +2590,9 @@ function renderStoreSearch(q) {
         : (dongDone && !failedN && !remainN) ? '『' + label + '』 동네 전체를 살펴봤지만 찾지 못했어요.'
         : dongDone ? '지금까지 살펴본 구역에서는 찾지 못했어요.'
         : '검색 결과가 없어요.';
-      if (!(dongActive && dongScan.status === 'msg') || zipQ) wrap.appendChild(empty);
+      if ((!(dongActive && dongScan.status === 'msg') || zipQ) && !prefillWait) wrap.appendChild(empty);
       // 이름으로 못 찾았을 때: 동네 이름(지역명)을 함께 넣는 길을 안내한다. 우편번호는 아는 경우의 지름길.
-      if (!zipQ && !dq && !already) {
+      if (!zipQ && !dq && !already && !prefillWait) {
         const canDong = !!resolveSidoSigungu();
         statusLine(wrap, '', canDong
           ? '이름으로 안 나오면 동네 이름을 함께 넣어 보세요 (예: 구의동 또는 구의동 불고기). 몰라도 괜찮아요 — 아래 버튼으로 이름만 등록해도 기록은 그대로 됩니다.'
@@ -2522,8 +2643,17 @@ function renderStoreSearch(q) {
     wrap.appendChild(div);
   }
 }
+function runPrefillSearch() {
+  const v = document.getElementById('store-search').value;
+  prefillQuery = '';
+  triggerLiveSearch(v);
+}
+document.getElementById('store-search').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && prefillQuery) { e.preventDefault(); runPrefillSearch(); }
+});
 document.getElementById('store-search').addEventListener('input', e => {
   clearTimeout(liveTimer);
+  prefillQuery = '';                                      // 사용자가 직접 고쳐 적으면 평소처럼 찾는다
   const v = e.target.value;
   // 검색어가 바뀌어 진행 중인 동네 순회와 안 맞으면 그 순회를 중단한다(호출 낭비 방지)
   const dq2 = dongQueryOf(v.trim());
@@ -2708,6 +2838,7 @@ document.getElementById('btn-region-save').addEventListener('click', () => {
   if (!saveDB(snap)) return;
   document.getElementById('modal-region').classList.remove('show');
   regList.key = ''; regList.status = 'idle';   // 우리 지역 목록·동네 자료를 새 지역으로
+  resetLiveSearch();                            // 예전 지역의 검색 결과·진행 중 요청은 버린다
   refreshCurrent();
   toast('지역을 「' + db.settings.region + '」(으)로 변경했어요');
 });
@@ -2721,18 +2852,46 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
     ok: '다음', cancel: '그대로 두기', danger: true
   });
   if (!yes1) return;
+  const hasRescue = lsGet(RESCUE_KEY) !== null;
   const yes2 = await askConfirm({
     title: '정말 지울까요?',
-    lines: ['음식점 ' + db.stores.length + '곳 · 기록 ' + db.transactions.length + '건이 사라져요.'],
+    lines: ['음식점 ' + db.stores.length + '곳 · 기록 ' + db.transactions.length + '건이 사라져요.']
+      .concat(hasRescue ? ['따로 보관한 읽지 못한 원본도 함께 지워져요.'] : []),
     ok: '모두 지우기', cancel: '그대로 두기', danger: true
   });
   if (!yes2) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* 무시 */ }
-  db = EMPTY_DB();
-  nlPending = null; renderNLConfirm();
+  const left = wipeAllStorage();
+  if (left.length) {
+    // 다 지우지 못했다 — "초기화했어요"라고 말하지 않는다. 화면은 저장소에 실제로 남은 것으로 다시 읽는다.
+    loadDB();
+    saveFailMsg = '전부 지우지 못했어요. 브라우저가 지우기를 막고 있어요. 잠시 뒤 다시 [전체 초기화]를 눌러 주세요.';
+    renderBanner();
+    if (db.settings.region) refreshCurrent(); else showScreen('screen-setup');
+    toast('지우지 못했어요 — 다시 해 주세요');
+    return;
+  }
   showScreen('screen-setup');
   toast('초기화했어요');
 });
+// 전체 초기화: 장부·읽지 못한 원본 보관본·마지막 백업 날짜와 그에 딸린 메모리 상태를 함께 지운다.
+// 반환: 지우지 못한 키 목록(빈 배열이면 성공).
+function wipeAllStorage() {
+  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY];
+  for (const k of keys) { try { localStorage.removeItem(k); } catch (_) { /* 아래에서 남았는지 확인 */ } }
+  const left = keys.filter(k => { try { return localStorage.getItem(k) !== null; } catch (_) { return true; } });
+  if (left.length) return left;
+  db = EMPTY_DB();
+  Object.assign(rescue, { active: false, kind: '', dropped: 0, raw: '', stored: false, dismissed: false });
+  writeLocked = false; saveFailMsg = '';
+  nlPending = null; renderNLConfirm();
+  expandedStores.clear();
+  backupReminderHidden = false;
+  resetLiveSearch(); prefillQuery = '';
+  regList.key = ''; regList.status = 'idle'; regList.items = [];
+  document.getElementById('nl-input').value = '';
+  renderBanner(); renderBackupInfo();
+  return [];
+}
 
 /* ── 앱 안 확인창 버튼 ── */
 document.getElementById('ask-ok').addEventListener('click', () => closeAsk(true));
@@ -2757,7 +2916,9 @@ window.addEventListener('storage', e => {
     if (e.key === BACKUP_AT_KEY) { renderBackupInfo(); renderBackupReminder(); }
     return;
   }
+  const prevRegion = db.settings.region;
   loadDB();
+  if (db.settings.region !== prevRegion) { resetLiveSearch(); regList.key = ''; regList.status = 'idle'; }
   renderBanner();
   nlPending = null; renderNLConfirm();
   if (txEditId && !db.transactions.some(x => x.id === txEditId)) document.getElementById('modal-tx').classList.remove('show');
