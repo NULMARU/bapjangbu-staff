@@ -442,7 +442,8 @@ await section('F-11 개인 기록 고지·배지', async () => {
   mock.restaurants = u => ({ status: 200, body: u.searchParams.get('zip') === '05021' ? [{ restaurant_id: 'R1', name: '정든밥집 본점', address: '서울특별시 광진구 능동로 1 (화양동)' }] : [] });
   const ctx = await newCtx();
   const page = await openApp(ctx, D([st('s0', '정든밥집', '', { source: '검색', restaurantId: 'R1' })], []));
-  ok(/내가 적은 개인 기록이에요 — 공식 잔액은 음식점 태블릿에서 확인하세요/.test(await page.evaluate(() => document.getElementById('screen-home').innerText)), '홈 합계 아래에 "개인 기록·공식 잔액은 음식점 태블릿" 한 줄이 보인다');
+  // beta.61: 문구를 두 줄 핵심 안내(PERSONAL_NOTE)로 바꾸고 홈 맨 위로 옮겼다 — 자세한 검사는 personal.e2e.mjs
+  ok(/공식 잔액은 음식점 태블릿이 기준이에요/.test(await page.evaluate(() => document.getElementById('screen-home').innerText)), '홈에 "개인 기록·공식 잔액은 음식점 태블릿" 안내가 보인다');
   await page.evaluate(() => openStoreModal());
   await page.waitForTimeout(300);
   await page.fill('#store-search', '05021');
@@ -468,7 +469,8 @@ await section('F-13 예시 목록', async () => {
   await p2.fill('#store-search', '불고기');
   await p2.waitForTimeout(900);
   const t2 = await p2.evaluate(() => document.getElementById('store-search-result').innerText);
-  ok(/강경불고기/.test(t2) && /예시/.test(t2), '광진구에서도 예시 가게는 "예시"라고 밝힌다');
+  // beta.61: 내장 예시 목록(SAMPLE_STORES)을 없앴다 — 광진구에서도 예시 가게를 섞지 않는다
+  ok(!/강경불고기/.test(t2) && !/예시/.test(t2), '광진구에서도 예시 가게를 섞지 않는다(예시 목록 제거, beta.61)');
   mock.restaurants = () => ({ status: 200, body: [] });
   await ctx.close(); await ctx2.close();
 });

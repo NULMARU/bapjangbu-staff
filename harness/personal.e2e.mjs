@@ -1,0 +1,359 @@
+// 실행: node harness/personal.e2e.mjs            (이 리포의 index.html·manifest.json·sw.js)
+//       STAFF_ROOT=<폴더> node harness/personal.e2e.mjs   (다른 사본 — 수정 전 코드에서 실패하는지 확인용)
+//   Playwright는 이 리포에 없다 — 본체 리포(Prepaid_PWA)의 node_modules를 그대로 쓴다.
+// beta.61 "밥장부 개인용 앱" 정리 검증(사용자 결정 2026-11-22):
+//   ① 이름(직원용 → 밥장부 개인용)·manifest(id·start_url·scope·아이콘 불변) ② 핵심 안내 두 줄(홈 맨 위 늘·처음 화면·음식점 등록 창)
+//   ③ 예전 형식 백업 복원·localStorage 키 불변 ④ 금액·날짜를 알아볼 수 없는 기록 — 조용히 0원·오늘로 바꾸지 않고 원래 값 그대로 보관·알림·고치기·지우기
+//   ⑤ 내장 예시 음식점 목록 제거 ⑥ 화면에 '베타'·'직원용' 글자 없음.
+// 외부 요청은 전부 끊고(127.0.0.1만) 중계 서버(/api/**)·zipmap·가게 색인(storeidx/**)은 목으로 대신한다. 기기 기본 팝업은 0회여야 한다.
+import { chromium } from '/Users/spacenulmaru/Prepaid_PWA/node_modules/playwright/index.mjs';
+import http from 'node:http';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = process.env.STAFF_ROOT ? resolve(process.env.STAFF_ROOT) : resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+const srv = http.createServer((req, res) => {
+  const p = req.url.split('?')[0];
+  const file = p === '/' ? '/index.html' : p;
+  try {
+    const body = readFileSync(ROOT + file);
+    const ext = (file.match(/\.[a-z]+$/) || [''])[0];
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'text/html; charset=utf-8' });
+    res.end(body);
+  } catch (_) { res.writeHead(404); res.end('nf'); }
+});
+await new Promise(r => srv.listen(0, r));
+const base = 'http://127.0.0.1:' + srv.address().port + '/';
+const KEY = 'bapjangbu_staff_v1';
+
+let pass = 0, fail = 0;
+const fails = [];
+const ok = (c, m) => { if (c) { pass++; console.log('✅ ' + m); } else { fail++; fails.push(m); console.log('❌ ' + m); } };
+const cors = { 'Access-Control-Allow-Origin': '*' };
+
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dayOff = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const TODAY = ymd(dayOff(0));
+const PAST = ymd(dayOff(-3));
+
+const st = (id, name, dong = '', extra = {}) => ({ id, name, dong, source: '자유입력', createdAt: TODAY, ...extra });
+const tx = (id, storeId, type, amount, date = TODAY, memo = '') => ({ id, storeId, type, amount, date, memo, inputMethod: '버튼' });
+const D = (stores, transactions, region = '서울 광진구') => ({ settings: { region }, stores, transactions });
+
+const NOTE1 = '공식 잔액은 음식점 태블릿이 기준이에요.';
+const NOTE2 = '여기 금액과 잔액은 내가 직접 적는 개인 기록이에요.';
+
+// ---- 목 서버 ----
+const mock = { restaurants: () => ({ status: 200, body: [] }) };
+const browser = await chromium.launch();
+async function newCtx(viewport) {
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: viewport || { width: 390, height: 844 } });
+  await ctx.route(u => !/^http:\/\/127\.0\.0\.1[:/]/.test(String(u)), route => route.abort());
+  await ctx.route('**/storeidx/**', r => r.fulfill({ status: 404, headers: cors, body: 'nf' }));
+  await ctx.route('**/zipmap/**', r => r.fulfill({ status: 404, headers: cors, body: 'nf' }));
+  await ctx.route('**/api/**', async r => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith('/api/restaurants')) {
+      const out = mock.restaurants(u);
+      return r.fulfill({ status: out.status, contentType: 'application/json', headers: cors, body: JSON.stringify(out.body) });
+    }
+    if (u.pathname.endsWith('/api/registered-list')) return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ restaurants: [] }) });
+    return r.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: '{}' });
+  });
+  return ctx;
+}
+const pageErrors = [];
+let dialogs = 0;
+async function openApp(ctx, data, extraLs) {
+  const page = await ctx.newPage();
+  page.on('pageerror', e => pageErrors.push(String(e)));
+  page.on('dialog', d => { dialogs++; d.dismiss().catch(() => {}); });
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  if (data !== undefined || extraLs) {
+    await page.evaluate(([k, v, extra]) => {
+      if (v !== null) localStorage.setItem(k, v);
+      for (const [kk, vv] of Object.entries(extra || {})) localStorage.setItem(kk, vv);
+    }, [KEY, data === undefined ? null : (typeof data === 'string' ? data : JSON.stringify(data)), extraLs || null]);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+  }
+  await page.waitForTimeout(150);
+  return page;
+}
+const storedRaw = page => page.evaluate(k => localStorage.getItem(k), KEY);
+const stored = async page => JSON.parse(await storedRaw(page));
+const toastText = page => page.evaluate(() => document.getElementById('toast').textContent);
+const visible = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && e.getBoundingClientRect().height > 0); }, sel);
+const askOpen = page => page.evaluate(() => document.getElementById('modal-ask').classList.contains('show'));
+const innerOf = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }, sel);
+const homeTotal = page => page.evaluate(() => document.getElementById('home-total').textContent);
+async function section(name, fn) {
+  console.log('\n── ' + name);
+  try { await fn(); } catch (e) { ok(false, name + ' — 예외: ' + String(e.message || e).split('\n')[0]); }
+}
+async function restoreFile(page, name, text) {
+  await page.evaluate(() => showScreen('screen-manage'));
+  await page.setInputFiles('#restore-file', { name, mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
+  await page.waitForTimeout(200);
+}
+async function download(page, clickSel) {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click(clickSel)]);
+  if (!dl) return null;
+  const path = await dl.path();
+  return { name: dl.suggestedFilename(), text: readFileSync(path, 'utf8') };
+}
+
+/* ================= ① 이름 · manifest ================= */
+await section('① 이름·manifest', async () => {
+  const m = JSON.parse(readFileSync(ROOT + '/manifest.json', 'utf8'));
+  ok(m.name === '밥장부 개인용', 'manifest name = "밥장부 개인용" — 지금: ' + m.name);
+  ok(/개인용/.test(m.short_name) && m.short_name.length <= 12, 'manifest short_name에 "개인용"이 들고 아이콘 아래에 들어갈 만큼 짧다 — 지금: ' + m.short_name);
+  ok(!/직원/.test(m.name + m.short_name + m.description), 'manifest 이름·설명에 "직원"이 없다');
+  ok(/공식 잔액은 음식점 태블릿/.test(m.description || ''), 'manifest 설명에도 "공식 잔액은 음식점 태블릿"이 있다');
+  // 바꾸면 이미 설치한 홈 화면 앱이 다른 앱이 된다 — 예전 값 그대로(id는 원래 없음)
+  ok(!('id' in m), 'manifest id는 예전처럼 없다(없으면 start_url로 계산 — 그대로 둠)');
+  ok(m.start_url === '.' && m.scope === '.', 'manifest start_url·scope 그대로 "."');
+  ok(JSON.stringify(m.icons.map(i => i.src)) === JSON.stringify(['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']), '아이콘 경로 그대로');
+  const sw = readFileSync(ROOT + '/sw.js', 'utf8');
+  ok(/const CACHE_PREFIX = 'bapjangbu-staff-';/.test(sw), '서비스워커 캐시 접두사는 그대로(옛 캐시 정리 규칙 유지)');
+  ok(/'bapjangbu-staff-v(\d+)'/.test(sw) && +sw.match(/'bapjangbu-staff-v(\d+)'/)[1] >= 11, '서비스워커 캐시 이름을 v11 이상으로 올렸다');
+  const html = readFileSync(ROOT + '/index.html', 'utf8');
+  ok(/<meta name="apple-mobile-web-app-title" content="밥장부 개인용">/.test(html), '아이폰 홈 화면 이름도 "밥장부 개인용"');
+
+  const ctx = await newCtx();
+  const page = await openApp(ctx);
+  ok(await page.title() === '밥장부 개인용', '탭 제목 = "밥장부 개인용" — 지금: ' + await page.title());
+  ok(/밥장부 개인용/.test(await innerOf(page, '#screen-setup h1')), '처음 화면 제목 = "밥장부 개인용"');
+  ok(/직원·손님 누구나/.test(await innerOf(page, '#screen-setup')), '처음 화면이 "직원·손님 누구나 쓸 수 있어요"를 알린다');
+  await page.evaluate(() => { document.getElementById('setup-region').value = '서울 광진구'; });
+  await page.click('#btn-setup-done'); await page.waitForTimeout(100);
+  ok(/개인용/.test(await innerOf(page, '#appbar')) && !/직원용/.test(await innerOf(page, '#appbar')), '머리글 표시 = "밥장부 개인용"');
+  await ctx.close();
+});
+
+/* ================= ② 핵심 안내 ================= */
+await section('② 핵심 안내 — 처음 화면', async () => {
+  const ctx = await newCtx();
+  const page = await openApp(ctx);
+  const t = await innerOf(page, '#screen-setup');
+  ok(t.includes(NOTE1) && t.includes(NOTE2), '처음 화면에 핵심 안내 두 줄이 보인다');
+  await ctx.close();
+});
+await section('② 핵심 안내 — 홈(늘 보임·맨 위·닫기 없음)', async () => {
+  for (const vp of [{ width: 360, height: 740 }, { width: 412, height: 915 }]) {
+    const ctx = await newCtx(vp);
+    const page = await openApp(ctx, D([st('s0', '만리성')], [tx('t0', 's0', '충전', 9000)]));
+    const t = await innerOf(page, '#screen-home');
+    ok(t.includes(NOTE1) && t.includes(NOTE2), vp.width + '폭 홈에 핵심 안내 두 줄이 보인다');
+    const geo = await page.evaluate(([n1]) => {
+      const note = [...document.querySelectorAll('#screen-home *')].find(e => e.children.length === 0 && e.innerText && e.innerText.includes(n1));
+      const box = note && (note.closest('.personal-note') || note.parentElement);
+      const sky = document.querySelector('#screen-home .sky-card');
+      if (!box || !sky) return null;
+      const r = box.getBoundingClientRect(), s = sky.getBoundingClientRect();
+      return { top: r.top, h: r.height, skyTop: s.top, btn: box.querySelectorAll('button').length, inView: r.top >= 0 && r.bottom <= innerHeight, overflow: document.documentElement.scrollWidth > innerWidth };
+    }, [NOTE1]);
+    ok(!!geo && geo.top < geo.skyTop, vp.width + '폭: 안내가 홈 맨 위(전체 남은 선금 카드보다 위)에 있다');
+    ok(!!geo && geo.inView, vp.width + '폭: 첫 화면 안에 보인다(스크롤 없이)');
+    ok(!!geo && geo.h <= 90, vp.width + '폭: 화면을 많이 차지하지 않는다 — 높이 ' + (geo && Math.round(geo.h)) + 'px');
+    ok(!!geo && geo.btn === 0, vp.width + '폭: 닫기 버튼이 없다(늘 보인다)');
+    ok(!!geo && !geo.overflow, vp.width + '폭: 가로 넘침 없음');
+    // 다른 화면을 다녀와도 그대로
+    await page.evaluate(() => { showScreen('screen-manage'); showScreen('screen-home'); });
+    ok((await innerOf(page, '#screen-home')).includes(NOTE1), vp.width + '폭: 관리 화면을 다녀와도 안내가 남아 있다');
+    await ctx.close();
+  }
+});
+await section('② 핵심 안내 — 음식점 등록 창 · 같은 문구 한 곳에서', async () => {
+  const ctx = await newCtx();
+  const page = await openApp(ctx, D([], []));
+  await page.evaluate(() => openStoreModal());
+  await page.waitForTimeout(150);
+  const t = await innerOf(page, '#modal-store');
+  ok(t.includes(NOTE1) && t.includes(NOTE2), '음식점 등록 창에 핵심 안내 두 줄이 보인다');
+  const src = readFileSync(ROOT + '/index.html', 'utf8');
+  const n1 = src.split(NOTE1).length - 1, n2 = src.split(NOTE2).length - 1;
+  ok(n1 === 1 && n2 === 1, '핵심 안내 문구는 소스에 한 번만 적혀 있다(한 상수에서 나온다) — ' + n1 + '·' + n2 + '회');
+  ok(!/내가 적은 개인 기록이에요 — 공식 잔액은 음식점 태블릿에서 확인하세요/.test(src), '예전 한 줄 안내 문구는 남아 있지 않다');
+  await ctx.close();
+});
+
+/* ================= ③ 예전 형식 백업 복원 · 저장 키 불변 ================= */
+await section('③ 예전 형식 백업 복원·새 백업 파일', async () => {
+  const ctx = await newCtx();
+  const page = await openApp(ctx, D([st('x0', '지울가게')], [tx('x1', 'x0', '충전', 1000)]));
+  // 예전 판(beta.60)이 내려준 모양 그대로 — JSON.stringify(db, null, 2), 파일 이름 '밥장부백업_…'
+  const old = D([st('s0', '만리성', '능동', { source: '검색', restaurantId: '3040000-101-2020-00001' }), st('s1', '강경불고기')],
+    [tx('t0', 's0', '충전', 27000, PAST, '11월분'), tx('t1', 's0', '사용', 9000, TODAY), { ...tx('t2', 's1', '충전', 18000), inputMethod: '자연어' }], '서울 광진구');
+  await restoreFile(page, '밥장부백업_2026-10-01.json', JSON.stringify(old, null, 2));
+  ok(await askOpen(page), '예전 이름의 백업 파일도 복원 확인창이 뜬다');
+  await page.click('#ask-ok'); await page.waitForTimeout(150);
+  ok(JSON.stringify(await stored(page)) === JSON.stringify(old), '예전 형식 백업이 한 글자도 바뀌지 않고 그대로 들어온다');
+  const keys = await page.evaluate(() => Object.keys(localStorage).sort());
+  ok(keys.length === 1 && keys[0] === KEY, '저장 키는 예전 그대로 "' + KEY + '" 하나 — 지금: ' + keys.join(','));
+  const dl = await download(page, '#btn-backup');
+  ok(!!dl && /^밥장부개인용_백업_\d{4}-\d{2}-\d{2}\.json$/.test(dl.name), '새 백업 파일 이름 = 밥장부개인용_백업_날짜.json — 지금: ' + (dl && dl.name));
+  ok(!!dl && JSON.stringify(JSON.parse(dl.text)) === JSON.stringify(old), '새 백업 파일 안의 형식·값은 예전과 같다');
+  const keys2 = await page.evaluate(() => Object.keys(localStorage).sort());
+  ok(JSON.stringify(keys2) === JSON.stringify([KEY, KEY + '_backup_at']), '백업 뒤 보조 키도 예전 그대로(_backup_at) — 지금: ' + keys2.join(','));
+  await ctx.close();
+});
+
+/* ================= ④ 읽지 못한 기록 ================= */
+const BAD = () => D([st('s0', '만리성'), st('s1', '강경불고기')], [
+  tx('t0', 's0', '충전', 50000, PAST, '정상'),
+  tx('t1', 's0', '충전', null),
+  tx('t2', 's0', '충전', 9000.9),
+  tx('t3', 's1', '충전', 12000, '날짜오류', '날짜가 깨짐'),
+  tx('t4', 's1', '사용', ''),
+  tx('t5', 's1', '충전', 7000, PAST),
+]);
+await section('④ 읽지 못한 기록 — 조용히 0원·오늘로 바꾸지 않는다', async () => {
+  const ctx = await newCtx();
+  const data = BAD();
+  const page = await openApp(ctx, data);
+  const raw0 = JSON.stringify(data);
+  ok(await homeTotal(page) === '57,000원', '읽을 수 있는 기록만 잔액에 넣는다(50,000+7,000) — 지금: ' + await homeTotal(page));
+  ok(await storedRaw(page) === raw0, '여는 것만으로는 저장소를 고쳐 쓰지 않는다');
+  ok(await visible(page, '#banner-rescue') && /4건/.test(await innerOf(page, '#banner-rescue')) && /고치거나 지워/.test(await innerOf(page, '#banner-rescue')), '맨 위 알림 띠가 "읽지 못한 기록 4건 — 고치거나 지워 주세요"를 알린다');
+  const mem = await page.evaluate(() => db.transactions.map(t => t.id + ':' + t.amount + ':' + t.date).join(','));
+  ok(mem === 't0:50000:' + PAST + ',t5:7000:' + PAST, '정상 기록은 예전과 똑같이 읽는다 — ' + mem);
+  // 알림 띠 → 관리 화면 목록
+  await page.click('#btn-unread-go'); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => document.querySelector('.screen.active').id) === 'screen-manage', '[고치러 가기]가 관리 화면으로 데려간다');
+  const ut = await innerOf(page, '#mgmt-unread');
+  ok(/읽지 못한 기록 4건/.test(ut), '관리 화면에 "읽지 못한 기록 4건" 묶음이 보인다');
+  ok(/9000\.9/.test(ut) && /날짜오류/.test(ut) && /비어 있음/.test(ut), '원래 적힌 값(9000.9·날짜오류·비어 있음)을 그대로 보여준다');
+  // 다른 기록을 저장해도 읽지 못한 기록의 원래 값은 저장소에 그대로 남는다
+  await page.evaluate(() => { inputState.storeId = 's0'; inputState.type = '사용'; inputState.amount = ''; showScreen('screen-input'); });
+  await page.click('.keypad button[data-k="5"]'); await page.click('.keypad button[data-k="00"]'); await page.click('.keypad button[data-k="0"]');
+  await page.click('#btn-save-tx'); await page.waitForTimeout(150);
+  const s1 = await stored(page);
+  const byId = id => s1.transactions.find(t => t.id === id);
+  ok(s1.transactions.length === 7, '다른 기록을 저장해도 기록 수가 줄지 않는다(6+1) — ' + s1.transactions.length);
+  ok(byId('t1') && byId('t1').amount === null && byId('t2').amount === 9000.9 && byId('t3').date === '날짜오류' && byId('t4').amount === '', '저장 뒤에도 원래 값(null·9000.9·날짜오류·빈 값)이 그대로 남는다');
+  ok(JSON.stringify(byId('t0')) === JSON.stringify(data.transactions[0]), '정상 기록은 저장 뒤에도 한 글자도 바뀌지 않는다');
+  await page.evaluate(() => showScreen('screen-manage'));
+  const dl = await download(page, '#btn-backup');
+  const bk = dl && JSON.parse(dl.text);
+  ok(!!bk && bk.transactions.find(t => t.id === 't3').date === '날짜오류' && bk.transactions.find(t => t.id === 't1').amount === null, '백업 파일에도 읽지 못한 기록이 원래 값 그대로 담긴다');
+  await ctx.close();
+});
+await section('④ 읽지 못한 기록 — 고치기·지우기', async () => {
+  const ctx = await newCtx();
+  const page = await openApp(ctx, BAD());
+  await page.evaluate(() => showScreen('screen-manage'));
+  await page.click('.unread-row[data-id="t3"] .u-fix'); await page.waitForTimeout(80);
+  ok(/읽지 못한 기록 고치기/.test(await innerOf(page, '#modal-tx')), '고치기 창 제목 = "읽지 못한 기록 고치기"');
+  ok(/날짜오류/.test(await innerOf(page, '#tx-edit-orig')), '고치기 창에 원래 적힌 날짜(날짜오류)를 보여준다');
+  ok(await page.inputValue('#tx-edit-date') === '' && await page.inputValue('#tx-edit-amount') === '12000', '알아볼 수 없는 날짜 칸은 비워 두고(오늘로 짐작하지 않음) 읽을 수 있는 금액은 채운다');
+  await page.click('#btn-tx-save'); await page.waitForTimeout(80);
+  ok(/날짜를 골라/.test(await toastText(page)) && (await stored(page)).transactions.find(t => t.id === 't3').date === '날짜오류', '날짜를 비운 채 저장하면 막고 원래 값은 그대로');
+  await page.fill('#tx-edit-date', PAST);
+  await page.click('#btn-tx-save'); await page.waitForTimeout(150);
+  const s = await stored(page);
+  ok(s.transactions.find(t => t.id === 't3').date === PAST && s.transactions.find(t => t.id === 't3').amount === 12000, '고친 날짜로 저장된다');
+  ok(await page.evaluate(() => totalBalance()) === 69000, '고친 기록은 잔액에 들어간다(57,000+12,000) — 지금: ' + await page.evaluate(() => totalBalance()));
+  ok(/읽지 못한 기록 3건/.test(await innerOf(page, '#mgmt-unread')), '목록이 3건으로 줄어든다');
+  // 금액 칸이 비어 있는 기록 고치기
+  await page.click('.unread-row[data-id="t1"] .u-fix'); await page.waitForTimeout(80);
+  ok(await page.inputValue('#tx-edit-amount') === '', '알아볼 수 없는 금액 칸은 비워 둔다(0원으로 짐작하지 않음)');
+  await page.click('#btn-tx-save'); await page.waitForTimeout(80);
+  ok((await stored(page)).transactions.find(t => t.id === 't1').amount === null, '금액을 넣지 않으면 저장하지 않는다');
+  // 지우기
+  await page.click('#btn-tx-delete'); await page.waitForTimeout(80);
+  ok(await askOpen(page) && /잔액은 그대로/.test(await innerOf(page, '#modal-ask')), '지우기는 앱 안 창으로 "잔액은 그대로"를 알리고 묻는다');
+  await page.click('#ask-ok'); await page.waitForTimeout(150);
+  ok(!(await stored(page)).transactions.some(t => t.id === 't1'), '지운 기록은 저장소에서 사라진다');
+  ok(await page.evaluate(() => totalBalance()) === 69000, '지워도 잔액은 그대로');
+  // 나머지(t2·t4)도 정리하면 알림 띠와 묶음이 사라진다
+  for (const id of ['t2', 't4']) {
+    await page.evaluate(id => openTxModal(id), id); await page.waitForTimeout(50);
+    await page.click('#btn-tx-delete'); await page.waitForTimeout(50);
+    await page.click('#ask-ok'); await page.waitForTimeout(100);
+  }
+  ok(await innerOf(page, '#mgmt-unread') === '' && !(await visible(page, '#banner-rescue')), '다 정리하면 읽지 못한 기록 묶음과 알림 띠가 사라진다');
+  ok((await stored(page)).transactions.length === 3, '남은 기록 3건(t0·t3·t5)');
+  await ctx.close();
+});
+await section('④ 읽지 못한 기록 — 백업 파일 복원에서도 같은 원칙', async () => {
+  const ctx = await newCtx();
+  const page = await openApp(ctx, D([st('x0', '지울가게')], []));
+  const data = BAD();
+  await restoreFile(page, '밥장부백업_2026-11-01.json', JSON.stringify(data));
+  const askT = await innerOf(page, '#modal-ask');
+  ok(/알아볼 수 없는 기록 4건/.test(askT) && /원래 값 그대로/.test(askT), '복원 확인창이 "알아볼 수 없는 기록 4건은 원래 값 그대로 가져와요"를 알린다');
+  await page.click('#ask-ok'); await page.waitForTimeout(150);
+  const s = await stored(page);
+  ok(s.transactions.length === 6 && s.transactions.find(t => t.id === 't2').amount === 9000.9, '복원 뒤에도 읽지 못한 기록이 원래 값 그대로 저장된다(예전: 9,000원으로 고쳐 저장)');
+  ok(await page.evaluate(() => totalBalance()) === 57000, '복원 뒤 잔액은 읽을 수 있는 기록만으로 계산한다');
+  ok(await visible(page, '#banner-rescue'), '복원 뒤 알림 띠가 보인다');
+  await ctx.close();
+});
+await section('④ 정상 자료는 예전과 같다', async () => {
+  const ctx = await newCtx();
+  const data = D([st('s0', '만리성', '능동', { restaurantId: 'R1', source: '검색' })],
+    [tx('t0', 's0', '충전', 0), tx('t1', 's0', '충전', '9000'), tx('t2', 's0', '사용', 4000, PAST), tx('t3', 's0', '충전', 100000000)]);
+  const page = await openApp(ctx, data);
+  ok(!(await visible(page, '#banner-rescue')), '정상 자료(0원·숫자 문자열·1억 원)에는 알림 띠가 없다');
+  ok(await homeTotal(page) === '100,005,000원', '정상 자료의 잔액 계산은 예전과 같다 — 지금: ' + await homeTotal(page));
+  await page.evaluate(() => saveDB());
+  const s = await stored(page);
+  ok(JSON.stringify(s.transactions.map(t => t.amount)) === JSON.stringify([0, 9000, 4000, 100000000]), '저장 모습도 예전과 같다(숫자 문자열 "9000"은 예전처럼 9000으로)');
+  await page.evaluate(() => showScreen('screen-manage'));
+  ok(await innerOf(page, '#mgmt-unread') === '', '관리 화면에 읽지 못한 기록 묶음이 없다');
+  await ctx.close();
+});
+
+/* ================= ⑤ 내장 예시 음식점 목록 없음 ================= */
+await section('⑤ 예시 목록 없음', async () => {
+  mock.restaurants = () => ({ status: 500, body: { error: 'down' } });
+  const ctx = await newCtx();
+  const page = await openApp(ctx, D([], [], '서울 광진구'));
+  ok(await page.evaluate(() => typeof SAMPLE_STORES === 'undefined'), '내장 예시 목록(SAMPLE_STORES)이 코드에 없다');
+  ok(!/테크노초밥|워커힐냉면|아차산보리밥|화양리백반/.test(readFileSync(ROOT + '/index.html', 'utf8')), '예시 가게 이름이 소스에 남아 있지 않다');
+  await page.evaluate(() => openStoreModal());
+  await page.waitForTimeout(150);
+  const t0 = await innerOf(page, '#store-search-result');
+  ok(/음식점 이름이나 동네 이름을 입력해 보세요/.test(t0), '검색 전에는 빈 화면이 아니라 안내 문구가 보인다');
+  await page.fill('#store-search', '불고기');
+  await page.waitForTimeout(900);
+  const t = await innerOf(page, '#store-search-result');
+  ok(!/강경불고기/.test(t) && !/예시/.test(t), '광진구에서 실시간 검색이 안 돼도 예시 가게를 섞지 않는다');
+  ok(/이 이름으로 바로 등록/.test(t), '대신 "이 이름으로 바로 등록" 길이 있다');
+  mock.restaurants = () => ({ status: 200, body: [] });
+  await ctx.close();
+});
+
+/* ================= ⑥ 화면에 '베타'·'직원용' 없음 ================= */
+await section('⑥ 화면 글자', async () => {
+  const ctx = await newCtx();
+  const bad = /베타|beta|직원용|PoC/i;
+  const page = await openApp(ctx);
+  const seen = [];
+  seen.push(['처음 화면', await page.evaluate(() => document.body.innerText)]);
+  await page.evaluate(() => { document.getElementById('setup-region').value = '서울 광진구'; });
+  await page.click('#btn-setup-done'); await page.waitForTimeout(100);
+  await page.evaluate(() => { localStorage.setItem('bapjangbu_staff_v1', JSON.stringify({ settings: { region: '서울 광진구' }, stores: [{ id: 's0', name: '만리성', dong: '', source: '자유입력', createdAt: '2026-11-01' }], transactions: [{ id: 't0', storeId: 's0', type: '충전', amount: 9000, date: '2026-11-01', memo: '', inputMethod: '버튼' }] })); loadDB(); showScreen('screen-home'); });
+  seen.push(['홈', await page.evaluate(() => document.body.innerText)]);
+  await page.evaluate(() => showScreen('screen-manage'));
+  seen.push(['관리', await page.evaluate(() => document.body.innerText)]);
+  await page.evaluate(() => openStoreModal()); await page.waitForTimeout(150);
+  seen.push(['음식점 등록 창', await page.evaluate(() => document.body.innerText)]);
+  await page.click('#btn-store-close');
+  await page.evaluate(() => openTxModal('t0')); await page.waitForTimeout(50);
+  seen.push(['기록 수정 창', await page.evaluate(() => document.body.innerText)]);
+  for (const [where, text] of seen) { const m = text.match(bad); ok(!m, where + ': 화면에 "베타"·"직원용" 글자가 없다' + (m ? ' — 찾음: ' + m[0] : '')); }
+  await ctx.close();
+});
+
+ok(dialogs === 0, '기기 기본 팝업(confirm/prompt/alert)은 한 번도 뜨지 않는다');
+ok(pageErrors.length === 0, '페이지 예외 없음' + (pageErrors.length ? ' — ' + pageErrors.slice(0, 3).join(' | ') : ''));
+
+await browser.close();
+srv.close();
+console.log(`\n결과: ${pass} 통과, ${fail} 실패`);
+if (fails.length) console.log('실패 목록:\n - ' + fails.join('\n - '));
+process.exit(fail ? 1 : 0);

@@ -339,7 +339,7 @@ await section('11 검색 캐시와 지역', async () => {
 /* ================= 12 서비스워커는 이 앱 캐시만 지운다 ================= */
 await section('12 서비스워커 캐시 정리', async () => {
   const sw = readFileSync(ROOT + '/sw.js', 'utf-8');
-  ok(/'bapjangbu-staff-v9'/.test(sw), '캐시 이름을 v9로 올렸다');
+  ok(/'bapjangbu-staff-v(\d+)'/.test(sw) && +sw.match(/'bapjangbu-staff-v(\d+)'/)[1] >= 9, '캐시 이름을 v9 이상으로 올렸다');
   const ctx = await newCtx();
   const page = await ctx.newPage();
   page.on('pageerror', e => pageErrors.push(String(e)));
