@@ -349,6 +349,63 @@ await section('⑥ 화면 글자', async () => {
   await ctx.close();
 });
 
+/* ================= ⑦ 관리 화면의 약관·방침 링크 줄 ================= */
+await section('⑦ 약관·방침 링크', async () => {
+  const TERMS = 'https://app.bapjangbu.com/docs/terms.html';
+  const PRIV = 'https://app.bapjangbu.com/docs/privacy.html';
+  for (const vp of [{ width: 360, height: 740 }, { width: 412, height: 915 }]) {
+    const ctx = await newCtx(vp);
+    // 새 탭으로 열리는 문서는 실제 서버 대신 목으로(나중에 건 경로가 먼저 걸린다)
+    await ctx.route('https://app.bapjangbu.com/docs/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>doc</title><p>doc</p>' }));
+    const page = await openApp(ctx, D([st('s0', '만리성')], [tx('t0', 's0', '충전', 9000)]));
+    const csp = [];
+    page.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
+    await page.evaluate(() => showScreen('screen-manage'));
+    const info = await page.evaluate(() => {
+      const box = document.getElementById('mgmt-legal');
+      if (!box) return null;
+      const card = document.getElementById('btn-backup').closest('.card');
+      const notes = [...card.querySelectorAll('.privacy-note')].filter(e => e !== box);
+      const afterNotes = notes.every(n => n.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING);
+      box.scrollIntoView({ block: 'center' });
+      const links = [...box.querySelectorAll('a')].map(a => {
+        const r = a.getBoundingClientRect(); const cs = getComputedStyle(a);
+        return { text: a.innerText.trim(), href: a.getAttribute('href'), target: a.getAttribute('target'), rel: (a.getAttribute('rel') || '').split(/\s+/), h: r.height, fs: parseFloat(cs.fontSize), color: cs.color };
+      });
+      const br = box.getBoundingClientRect();
+      return { inCard: card.contains(box), inManage: !!box.closest('#screen-manage'), afterNotes, links, text: box.innerText,
+        fs: parseFloat(getComputedStyle(box).fontSize), right: br.right, overflow: document.documentElement.scrollWidth > innerWidth, vw: innerWidth };
+    });
+    const w = vp.width + 'px: ';
+    ok(!!info, w + '관리 화면에 약관·방침 줄(#mgmt-legal)이 있다');
+    if (info) {
+      ok(info.inManage && info.inCard && info.afterNotes, w + '"데이터 관리" 카드 안, 안내 줄들 뒤에 있다');
+      ok(info.links.length === 2, w + '링크가 정확히 2개 — 지금 ' + info.links.length);
+      const [a, b] = info.links;
+      ok(a && a.text === '이용약관' && a.href === TERMS, w + '첫 링크 = 이용약관 → ' + TERMS + (a ? ' — 지금 ' + a.text + ' ' + a.href : ''));
+      ok(b && b.text === '개인정보처리방침' && b.href === PRIV, w + '둘째 링크 = 개인정보처리방침 → ' + PRIV + (b ? ' — 지금 ' + b.text + ' ' + b.href : ''));
+      ok(info.links.every(l => l.target === '_blank' && l.rel.includes('noopener')), w + '두 링크 모두 새 탭(target=_blank)·rel=noopener');
+      ok(info.text.includes('이 앱은 내가 적는 개인 기록장이에요.') && info.text.includes('공식 잔액은 음식점 기기가 기준이고, 운영자는 기록의 정확성을 보증하지 않아요.'), w + '안내 문장이 그대로 보인다');
+      ok(!/시범/.test(info.text), w + '"시범 운영"이라는 말이 없다');
+      ok(info.fs >= 14 && info.links.every(l => l.fs >= 14), w + '글자 ≥14px(다른 안내 줄과 같은 기준) — ' + info.fs);
+      ok(info.links.every(l => l.h >= 44), w + '링크의 누르는 자리 높이 ≥44px — ' + info.links.map(l => Math.round(l.h)).join('/'));
+      ok(!info.overflow && info.right <= info.vw, w + '가로 넘침 없음');
+    }
+    // 실제로 눌러 새 탭이 열리는지(meta CSP가 탐색을 막지 않는지)
+    const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), page.click('#mgmt-legal a[href$="terms.html"]')]);
+    ok(!!popup, w + '[이용약관]을 누르면 새 탭이 열린다');
+    if (popup) {
+      await popup.waitForLoadState('domcontentloaded').catch(() => {});
+      ok(popup.url() === TERMS, w + '새 탭 주소 = ' + TERMS + ' — 지금 ' + popup.url());
+      ok(await popup.evaluate(() => window.opener === null), w + '새 탭에서 window.opener가 없다(noopener)');
+      await popup.close();
+    }
+    ok(csp.length === 0, w + '보안 정책(CSP) 위반 메시지 없음' + (csp.length ? ' — ' + csp[0] : ''));
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id) === 'screen-manage', w + '원래 탭은 관리 화면 그대로');
+    await ctx.close();
+  }
+});
+
 ok(dialogs === 0, '기기 기본 팝업(confirm/prompt/alert)은 한 번도 뜨지 않는다');
 ok(pageErrors.length === 0, '페이지 예외 없음' + (pageErrors.length ? ' — ' + pageErrors.slice(0, 3).join(' | ') : ''));
 

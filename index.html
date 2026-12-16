@@ -399,6 +399,9 @@
 
   /* ===== 개인 기록 고지 · 알림 띠 · 앱 안 확인창 (beta.55) ===== */
   .privacy-note { font-size: 14px; line-height: 1.6; }
+  /* 관리 화면 맨 아래 약관·방침 줄 — 글 속 링크라 줄 높이는 그대로 두고, 위아래 여백으로 누르는 자리만 넓힌다 */
+  .legal-note { margin-top: 10px; word-break: keep-all; overflow-wrap: anywhere; }
+  .legal-note a { color: var(--indigo); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; padding: 14px 2px; }
   #app-banner:empty { display: none; }
   #app-banner { padding: 10px 16px 0; }
   .banner {
@@ -719,6 +722,7 @@
       <div class="nl-hint privacy-note" id="mgmt-backup-info"></div>
       <div id="mgmt-rescue"></div>
       <div class="nl-hint privacy-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>이 기록은 이 폰에만 저장되고 앱 자체 잠금은 없어요 — 폰을 빌려주면 그대로 보입니다. 폰 잠금화면을 꼭 사용하고, 폰을 바꿀 때는 백업 파일로 옮겨 주세요.</span></div>
+      <div class="nl-hint privacy-note legal-note" id="mgmt-legal"><span><a href="https://app.bapjangbu.com/docs/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://app.bapjangbu.com/docs/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> — 이 앱은 내가 적는 개인 기록장이에요. 공식 잔액은 음식점 기기가 기준이고, 운영자는 기록의 정확성을 보증하지 않아요.</span></div>
     </div>
   </section>
 
