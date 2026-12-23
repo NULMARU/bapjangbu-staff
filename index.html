@@ -240,6 +240,18 @@
   }
   .store-card .s-bal.minus { color: var(--dancheong); }
   .store-card .s-bal-label { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); text-align: right; }
+  /* 잔액 맞추기(2026-12-23) — 카드 아래 줄: 왼쪽 안내 글, 오른쪽 버튼(접힌 카드에서도 보인다) */
+  .store-card .sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 5px; }
+  .store-card .sc-foot .s-meta { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+  .bal-fix { flex: 0 0 auto; min-height: 40px; padding: 8px 12px; border: 1px solid var(--paper-edge); border-radius: 10px;
+    background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .bal-fix:active { background: #f2e8cd; }
+  .bal-cands { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .bal-cands .btn { padding: 11px 12px; min-height: 46px; }
+  .bal-date-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+  .bal-cands-label { font-size: 12px; color: var(--ink-soft); margin-top: 12px; }
+  .bal-result { margin-top: 12px; font-size: 15px; line-height: 1.6; font-weight: 600; word-break: keep-all; }
+  .bal-result.warn { color: var(--dancheong); font-weight: 400; }
   .store-card .sc-tx { display: none; margin-top: 14px; border-top: 1px solid var(--paper-edge); }
   .store-card.open .sc-tx { display: block; }
   .sc-tx .t-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid rgba(213,201,176,.6); font-size: 14px; }
@@ -783,6 +795,26 @@
       <button class="btn" id="btn-tx-save" style="margin-top:16px;">수정 저장</button>
       <button class="btn danger" id="btn-tx-delete" style="margin-top:8px;">삭제</button>
       <button class="btn gray" id="btn-tx-close" style="margin-top:8px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 잔액 맞추기 (2026-12-23) — 가게 태블릿에 보이는 남은 잔액 하나만 적으면 차이를 사용·충전 한 줄로 적는다 -->
+  <div class="modal-bg" id="modal-bal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bal-title">
+      <h2 id="bal-title">잔액 맞추기</h2>
+      <div class="sr-hint" id="bal-info" style="font-size:14px;margin-top:0;"></div>
+      <div id="bal-cands-wrap" style="display:none;">
+        <div class="bal-cands-label">자주 쓴 금액으로 계산했어요 — 맞으면 눌러 주세요</div>
+        <div class="bal-cands" id="bal-cands"></div>
+      </div>
+      <div class="label" id="bal-input-label">가게 태블릿에 보이는 남은 잔액 (원)</div>
+      <input type="text" id="bal-input" inputmode="numeric" autocomplete="off" placeholder="예: 72,000">
+      <!-- 날짜는 거의 늘 오늘이라 한 줄로 접어 둔다(작은 폰에서 [저장]이 화면 밖으로 밀리지 않게) — [바꾸기]를 누르면 날짜 칸이 나온다 -->
+      <div class="bal-date-row"><span>날짜: 오늘</span><button type="button" class="bal-fix" id="btn-bal-date">바꾸기</button></div>
+      <input type="date" id="bal-date" aria-label="날짜" style="display:none; margin-top:8px;">
+      <div class="bal-result" id="bal-result" role="status" aria-live="polite"></div>
+      <button class="btn" id="btn-bal-save" style="margin-top:14px; display:none;">저장</button>
+      <button class="btn gray" id="btn-bal-close" style="margin-top:8px;">닫기</button>
     </div>
   </div>
 
@@ -1610,10 +1642,15 @@ function renderHome() {
         '<div class="s-name"><svg class="s-arrow" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg><span class="s-name-text"></span></div>' +
         '<div class="s-bal-wrap"><div class="s-bal-label">잔액</div><div class="s-bal' + (bal < 0 ? ' minus' : '') + '">' + comma(bal) + '원</div></div>' +
       '</div>' +
-      '<div class="s-meta"></div>' +
+      '<div class="sc-foot"><div class="s-meta"></div><button type="button" class="bal-fix"></button></div>' +
       '<div class="sc-tx"></div>';
     div.querySelector('.s-name-text').textContent = s.name;
     div.querySelector('.s-meta').textContent = (s.dong ? s.dong + ' · ' : '') + (last ? '최근 사용 ' + last : '사용 기록 없음');
+    // 잔액 맞추기 — 기록이 하나도 없는 가게는 "남은 선금 적기"(지금 잔액부터 시작)
+    const fixBtn = div.querySelector('.bal-fix');
+    fixBtn.textContent = db.transactions.some(t => t.storeId === s.id) ? '잔액 맞추기' : '남은 선금 적기';
+    fixBtn.setAttribute('aria-label', s.name + ' ' + fixBtn.textContent);   // 카드마다 같은 글자라 가게 이름을 붙여 읽게 한다
+    fixBtn.addEventListener('click', e => { e.stopPropagation(); openBalModal(s.id); });   // 카드 펼침과 따로
 
     // 하위단계: 이 음식점의 사용·충전 내역 (자동/수동 입력 모두 여기로 모임)
     if (open) {
@@ -1673,6 +1710,197 @@ function renderHome() {
     wrap.appendChild(div);
   }
 }
+
+/* ===== 잔액 맞추기 (사용자 결정 2026-12-23) =====
+   가게 태블릿(또는 증표)에 보이는 남은 잔액 하나만 적으면, 내 기록과의 차이를 사용(줄었을 때)·충전(늘었을 때) 한 줄로 적는다.
+   기록 모양은 예전 그대로다(type 사용/충전, inputMethod '버튼', 메모 '잔액 맞춤') — 저장 형식·백업 파일·예전 판과 그대로 통한다.
+   후보 금액은 따로 저장하지 않고 열 때마다 내 기록에서 다시 센다(기록이 쌓일수록 잘 맞고, 백업으로 폰을 옮겨도 따라간다):
+     ① 그 가게에서 쓴 금액마다 점수 = 0.5^(지난 날수/45)의 합(자주 + 최근). 0.6 미만은 버린다 — 한 번뿐인 금액은 한 달 남짓이면 빠진다.
+     ② 밀린 횟수: 다닌 날이 4일 넘게 쌓인 가게만. 내가 가던 요일만 세어 "마지막 기록 뒤 몇 번 갔을지"를 어림한다(2~5번일 때만 후보로).
+     ③ '9,000원 × 2번'으로 적은 기록은 9,000원으로 배우고, 손으로 맞춘 큰 금액이 밥값의 2~5배면 밥값 쪽으로 센다(밥값으로 잘못 배우지 않게).
+     ④ 그 가게 기록이 없으면 다른 가게에서 쓴 금액, 그것도 없으면 9,000원 단위(안내 글도 그렇게 말한다 — 배운 값이 아닌데 "자주 쓴 금액"이라고 하지 않는다).
+     ⑤ 잔액 맞춤으로 적은 3,000원 미만 금액은 밥값으로 배우지 않는다(몇백 원 차이를 바로잡은 기록이 후보로 올라오지 않게).
+        "× N번"은 이 앱이 적은 메모('잔액 맞춤 · 9,000원 × 2번')만 읽는다 — 사용자가 손으로 적은 메모의 같은 글자는 읽지 않는다.
+   후보는 셋까지, 자리는 금액 순(작은 것부터)으로 고정하고 가장 유력한 하나만 진한 버튼. 잔액보다 큰 금액은 내지 않는다.
+   후보를 눌러도 바로 저장하지 않는다 — 칸에 채우고 "내 기록 → 가게 잔액"을 보여 준 뒤 [저장]을 받는다. */
+const BAL_MEMO = '잔액 맞춤';
+const BAL_FIRST_MEMO = '처음 잔액';
+const BAL_HALF_LIFE = 45, BAL_MIN_SCORE = 0.6, BAL_MAX_CANDS = 3, BAL_MIN_LEARN = 3000;
+const BAL_MULTI_RE = /^잔액 맞춤 · ([\d,]+)원 × (\d+)번$/;
+const balState = { storeId: null, first: false, pick: null };
+function dayNum(ymd) { const p = String(ymd).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+function dayWeek(n) { return new Date(n * 86400000).getUTCDay(); }
+// 쓴 금액별 점수(높은 순). storeId가 없으면 모든 가게 기록으로 센다.
+function balUnitScores(storeId) {
+  const today = dayNum(todayStr());
+  const score = new Map(); const later = [];
+  const add = (u, w) => { if (Number.isInteger(u) && u > 0) score.set(u, (score.get(u) || 0) + w); };
+  for (const t of db.transactions) {
+    if (t.type !== '사용' || (storeId && t.storeId !== storeId)) continue;
+    const age = today - dayNum(t.date);
+    if (!(age >= 0 && age <= 365)) continue;
+    const w = Math.pow(0.5, age / BAL_HALF_LIFE);
+    const memo = String(t.memo || '');
+    const m = BAL_MULTI_RE.exec(memo);
+    const unit = m ? Number(m[1].replace(/,/g, '')) : 0, k = m ? Number(m[2]) : 0;
+    if (m && k >= 2 && k <= 9 && unit * k === t.amount) add(unit, w * k);
+    else if (memo.indexOf(BAL_MEMO) === 0) later.push({ amount: t.amount, w });
+    else add(t.amount, w);
+  }
+  let top = 0, topScore = 0;
+  for (const [u, sc] of score) if (sc > topScore || (sc === topScore && u < top)) { top = u; topScore = sc; }
+  for (const x of later) {
+    const k = (top && topScore >= 1.5 && x.amount % top === 0) ? x.amount / top : 0;
+    if (k >= 2 && k <= 5) add(top, x.w); else if (x.amount >= BAL_MIN_LEARN) add(x.amount, x.w);
+  }
+  return [...score].filter(e => e[1] >= BAL_MIN_SCORE).sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(e => ({ unit: e[0], score: e[1] }));
+}
+// 마지막 사용 기록 뒤로 몇 번 갔을지 어림(1이면 '밀린 것 없음'). 다닌 날이 적으면 짐작하지 않는다.
+function balMissedVisits(storeId) {
+  const today = dayNum(todayStr());
+  const days = [...new Set(db.transactions.filter(t => t.storeId === storeId && t.type === '사용').map(t => dayNum(t.date)))]
+    .filter(d => d <= today && today - d <= 365).sort((a, b) => a - b);
+  if (days.length < 4) return 1;
+  const wk = new Set(days.map(dayWeek));
+  const all = days.length < 5;
+  const count = (a, b) => { let n = 0; for (let d = a + 1; d <= b; d++) if (all || wk.has(dayWeek(d))) n++; return n; };
+  const recent = days.slice(-11);
+  const gaps = [];
+  for (let i = 1; i < recent.length; i++) gaps.push(Math.max(1, count(recent[i - 1], recent[i])));
+  gaps.sort((a, b) => a - b);
+  const typical = gaps[Math.floor(gaps.length / 2)] || 1;
+  const last = days[days.length - 1];
+  if (last >= today) return 1;
+  const k = Math.round(count(last, today) / typical);
+  return (k >= 2 && k <= 5) ? k : 1;
+}
+function balCandidates(storeId) {
+  const bal = storeBalance(storeId);
+  if (bal <= 0) return [];
+  const own = db.transactions.some(t => t.storeId === storeId && t.type === '사용');
+  let units = balUnitScores(own ? storeId : null);
+  const learned = units.length > 0;
+  if (!learned) units = [{ unit: 9000 }, { unit: 18000 }];
+  const list = [];
+  const push = (use, unit, k) => { if (use > 0 && use <= bal && !list.some(c => c.use === use)) list.push({ use, unit, k, primary: false }); };
+  push(units[0].unit, units[0].unit, 1);
+  if (own && learned) { const k = balMissedVisits(storeId); if (k >= 2) push(units[0].unit * k, units[0].unit, k); }
+  for (const u of units.slice(1)) { if (list.length >= BAL_MAX_CANDS) break; push(u.unit, u.unit, 1); }
+  // 가장 유력한 하나만 진한 버튼 — 넣은 순서가 곧 점수 순이다(1순위 금액이 잔액보다 커서 빠졌으면 그다음 것). 배운 값이 없으면(9,000원 단위 짐작) 진한 버튼을 두지 않는다.
+  if (learned && list.length) list[0].primary = true;
+  const out = list.slice(0, BAL_MAX_CANDS).sort((a, b) => a.use - b.use).map(c => Object.assign(c, { target: bal - c.use }));
+  out.source = !learned ? 'default' : (own ? 'own' : 'other');   // 안내 글이 사실대로 말하게
+  return out;
+}
+function balParse(v) {
+  let t = String(v || '');
+  try { t = t.normalize('NFKC'); } catch (_) { /* 전각 숫자(１２３)를 반각으로 — 지원하지 않으면 그대로 */ }
+  t = t.replace(/[,\s원]/g, '');
+  if (t === '') return null;
+  if (!/^\d{1,9}$/.test(t)) return NaN;
+  const n = Number(t);
+  return n <= MAX_AMOUNT ? n : NaN;
+}
+function openBalModal(storeId) {
+  const s = getStore(storeId);
+  if (!s) return;
+  const first = !db.transactions.some(t => t.storeId === storeId);
+  Object.assign(balState, { storeId, first, pick: null });
+  document.getElementById('bal-title').textContent = first ? '남은 선금 적기' : '잔액 맞추기';
+  document.getElementById('bal-info').textContent = first
+    ? '「' + s.name + '」에 지금 남아 있는 선금을 적어 두면, 그 금액부터 기록을 시작해요.'
+    : '「' + s.name + '」 · 내 기록 ' + comma(storeBalance(storeId)) + '원';
+  document.getElementById('bal-input-label').textContent = first ? '지금 남은 선금 (원)' : '가게 태블릿에 보이는 남은 잔액 (원)';
+  const input = document.getElementById('bal-input');
+  input.value = '';
+  const di = document.getElementById('bal-date');
+  di.max = todayStr(); di.value = todayStr();
+  di.style.display = 'none';
+  document.querySelector('#modal-bal .bal-date-row').style.display = '';
+  const cands = first ? [] : balCandidates(storeId);
+  const box = document.getElementById('bal-cands');
+  box.innerHTML = '';
+  for (const c of cands) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn' + (c.primary ? '' : ' ghost');
+    b.dataset.use = String(c.use);
+    b.textContent = comma(c.target) + '원 (' + (c.k > 1 ? comma(c.unit) + '원 × ' + c.k + '번' : comma(c.use) + '원 사용') + ')';
+    b.addEventListener('click', () => {
+      balState.pick = c; input.value = comma(c.target); renderBalResult();
+      try { document.getElementById('btn-bal-save').scrollIntoView({ block: 'nearest' }); } catch (_) { /* 무시 */ }   // 작은 폰: [저장]이 보이게
+    });
+    box.appendChild(b);
+  }
+  document.querySelector('#bal-cands-wrap .bal-cands-label').textContent =
+    (cands.source === 'own' ? '자주 쓴 금액으로 계산했어요' : cands.source === 'other' ? '다른 음식점에서 자주 쓴 금액으로 계산했어요' : '9,000원 단위로 계산했어요') + ' — 맞으면 눌러 주세요';
+  document.getElementById('bal-cands-wrap').style.display = cands.length ? '' : 'none';
+  renderBalResult();
+  document.getElementById('modal-bal').classList.add('show');
+  if (!cands.length) setTimeout(() => { try { input.focus(); } catch (_) { /* 무시 */ } }, 50);   // 후보가 있으면 키보드가 후보를 가리지 않게 초점을 주지 않는다
+}
+function closeBalModal() { document.getElementById('modal-bal').classList.remove('show'); balState.storeId = null; balState.pick = null; }
+// 지금 칸에 적힌 값으로 무엇을 적게 되는지 — 저장도 이 결과만 쓴다(화면에 보인 것이 곧 저장 대상)
+function balPlan() {
+  const s = getStore(balState.storeId);
+  if (!s) return null;
+  const target = balParse(document.getElementById('bal-input').value);
+  if (target === null) return { empty: true };
+  if (Number.isNaN(target)) return { warn: '숫자로 적어 주세요 (예: 72,000)' };
+  const cur = storeBalance(s.id);
+  if (balState.first) {
+    if (target === 0) return { warn: '0원이면 적을 것이 없어요.' };
+    return { type: '충전', amount: target, memo: BAL_FIRST_MEMO, target, text: '처음 잔액 ' + comma(target) + '원으로 기록을 시작해요.' };
+  }
+  const diff = cur - target;
+  if (diff === 0) return { warn: '내 기록과 이미 같아요 — 적을 것이 없어요.', same: true };
+  if (Math.abs(diff) > MAX_AMOUNT) return { warn: checkAmount(Math.abs(diff)) };   // 저장 단계에서 거절될 금액은 미리 말한다
+  if (diff > 0) {
+    const p = balState.pick;
+    const multi = !!(p && p.k > 1 && p.use === diff);
+    return { type: '사용', amount: diff, target, memo: multi ? BAL_MEMO + ' · ' + comma(p.unit) + '원 × ' + p.k + '번' : BAL_MEMO,
+      text: '내 기록 ' + comma(cur) + '원 → ' + comma(target) + '원 · ' + (multi ? comma(p.unit) + '원 × ' + p.k + '번(' + comma(diff) + '원)' : comma(diff) + '원') + ' 사용으로 적어요.' };
+  }
+  return { type: '충전', amount: -diff, target, memo: BAL_MEMO,
+    text: '내 기록 ' + comma(cur) + '원 → ' + comma(target) + '원 · ' + comma(-diff) + '원 충전으로 적어요.' };
+}
+function renderBalResult() {
+  const plan = balPlan();
+  const out = document.getElementById('bal-result');
+  const save = document.getElementById('btn-bal-save');
+  const okPlan = !!(plan && plan.type);
+  out.textContent = !plan || plan.empty ? '' : (plan.warn || plan.text);
+  out.classList.toggle('warn', !!(plan && plan.warn && !plan.same));
+  save.style.display = okPlan ? '' : 'none';   // 적을 것이 없으면 버튼을 두지 않는다(회색 버튼 금지)
+}
+document.getElementById('bal-input').addEventListener('input', () => { balState.pick = null; renderBalResult(); });
+document.getElementById('bal-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+document.getElementById('btn-bal-date').addEventListener('click', () => {
+  document.querySelector('#modal-bal .bal-date-row').style.display = 'none';
+  document.getElementById('bal-date').style.display = '';
+});
+document.getElementById('btn-bal-close').addEventListener('click', closeBalModal);
+document.getElementById('modal-bal').addEventListener('click', e => { if (e.target.id === 'modal-bal') closeBalModal(); });
+document.getElementById('btn-bal-save').addEventListener('click', () => {
+  const s = getStore(balState.storeId);
+  const plan = balPlan();
+  if (!s || !plan || !plan.type) { renderBalResult(); return; }
+  const amtErr = checkAmount(plan.amount);
+  if (amtErr) { toast(amtErr); return; }
+  const date = document.getElementById('bal-date').value || todayStr();
+  const dateErr = checkInputDate(date);
+  if (dateErr) { toast(dateErr); return; }
+  const snap = snapDB();
+  db.transactions.push({ id: uid(), storeId: s.id, type: plan.type, amount: plan.amount, date, memo: plan.memo, inputMethod: '버튼' });
+  if (!saveDB(snap)) return;          // 저장 실패 — 창과 적은 값은 그대로 두고 "완료"라고 말하지 않는다
+  const first = balState.first;
+  closeBalModal();
+  afterRecordSaved();
+  expandedStores.add(s.id);
+  refreshCurrent();
+  toast(first ? '「' + s.name + '」 처음 잔액 ' + comma(plan.target) + '원을 적었어요'
+    : '「' + s.name + '」 잔액을 ' + comma(plan.target) + '원으로 맞췄어요 (' + comma(plan.amount) + '원 ' + plan.type + ')');
+});
 
 /* ===== 자연어 입력 ===== */
 let nlPending = null; // 확인 대기 중인 파싱 결과
@@ -3238,6 +3466,7 @@ function wipeAllStorage() {
   regList.key = ''; regList.status = 'idle'; regList.items = [];
   document.getElementById('nl-input').value = '';
   applyNLOption();
+  closeBalModal();
   renderBanner(); renderBackupInfo();
   return [];
 }
@@ -3272,6 +3501,7 @@ window.addEventListener('storage', e => {
   if (db.settings.region !== prevRegion) { resetLiveSearch(); regList.key = ''; regList.status = 'idle'; }
   renderBanner();
   nlPending = null; renderNLConfirm();
+  closeBalModal();   // 다른 창에서 장부가 바뀌었으면 보이던 "내 기록" 금액이 낡았다 — 닫고 다시 열게 한다
   if (txEditId && !db.transactions.some(x => x.id === txEditId) && !unreadableTx.some(x => x.id === txEditId)) document.getElementById('modal-tx').classList.remove('show');
   const active = document.querySelector('.screen.active');
   if (!db.settings.region) { if (!active || active.id !== 'screen-setup') showScreen('screen-setup'); }
