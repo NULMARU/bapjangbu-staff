@@ -629,6 +629,8 @@
     </div>
     <div id="home-backup-reminder"></div>
 
+    <!-- 문장으로 입력(선택 기능) — 관리 화면에서 켰을 때만 보인다(applyNLOption) -->
+    <div id="nl-wrap" style="display:none;">
     <div class="card nl-box">
       <textarea id="nl-input" placeholder="문장으로 입력해 보세요&#10;예) 강경불고기에 오늘 12000원 사용했어" enterkeyhint="done"></textarea>
       <div class="nl-rule"></div>
@@ -641,6 +643,7 @@
     </div>
 
     <div id="nl-confirm"></div>
+    </div>
 
     <div class="label">내 음식점</div>
     <div id="home-stores"></div>
@@ -704,6 +707,16 @@
       <div class="label">음식점 필터</div>
       <select id="history-filter"><option value="">전체</option></select>
       <div id="history-list"></div>
+    </div>
+
+    <div class="label" style="margin-top:24px;">선택 기능</div>
+    <div class="card" id="mgmt-nl">
+      <div class="row" style="align-items:center;">
+        <div style="flex:1 1 auto; min-width:0;"><b>문장으로 입력</b></div>
+        <button class="btn small" id="btn-nl-toggle" style="flex:0 0 auto;" aria-pressed="false">켜기</button>
+      </div>
+      <div class="nl-hint privacy-note" id="mgmt-nl-state" style="margin-top:8px;"></div>
+      <div class="nl-hint privacy-note">켜면 홈 화면에 “강경불고기에 오늘 12000원 사용했어”처럼 문장이나 말로 적는 칸이 생겨요. 꺼도 기록은 그대로예요.</div>
     </div>
 
     <div class="label" style="margin-top:24px;">데이터 관리</div>
@@ -949,6 +962,8 @@ function sanitizeDB(data) {
    맨 위 알림 띠로 알린다. 원본 키(bapjangbu_staff_v1)의 형식은 그대로다. */
 const RESCUE_KEY = STORAGE_KEY + '_rescue';
 const BACKUP_AT_KEY = STORAGE_KEY + '_backup_at';   // 마지막 백업 파일 내려받은 날(YYYY-MM-DD) — 기기 전용 보조 키
+// 문장으로 입력(선택 기능)을 켰는지 — 기기 전용 보조 키('1'이면 켬, 없으면 끔). 장부 형식·백업 파일에는 넣지 않는다.
+const NL_ON_KEY = STORAGE_KEY + '_nl';
 const EMPTY_DB = () => ({ settings: { region: null }, stores: [], transactions: [] });
 const rescue = { active: false, kind: '', dropped: 0, raw: '', stored: false, dismissed: false };
 let writeLocked = false;   // 원본을 따로 보관하지 못했으면 덮어쓰기 전에 내려받게 한다
@@ -1722,6 +1737,32 @@ voiceBtn.addEventListener('click', () => {
   dropNLPending();
   input.value = '';
   try { voiceRec.start(); } catch (_) { setVoiceUI(false); toast('음성 인식을 시작할 수 없어요'); }
+});
+
+/* ===== 문장으로 입력 — 선택 기능(사용자 지시 2026-12-23) =====
+   홈 화면 자리를 차지해서, 기본은 끄고 관리 화면 [선택 기능]에서 켠 기기에만 보인다. 끄면 칸·확인 카드를 숨기고
+   적던 문장·확인 대기 결과·듣는 중인 받아쓰기를 버린다. 기록(장부)은 건드리지 않는다. */
+function nlEnabled() { try { return localStorage.getItem(NL_ON_KEY) === '1'; } catch (_) { return false; } }
+function applyNLOption() {
+  const on = nlEnabled();
+  document.getElementById('nl-wrap').style.display = on ? '' : 'none';
+  if (!on) {
+    if (voiceOn) { try { voiceRec.abort(); } catch (_) { /* 이미 끝남 */ } setVoiceUI(false); }
+    dropNLPending();
+    document.getElementById('nl-input').value = '';
+  }
+  const btn = document.getElementById('btn-nl-toggle');
+  btn.textContent = on ? '끄기' : '켜기';
+  btn.classList.toggle('gray', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.getElementById('mgmt-nl-state').textContent = on ? '지금: 켜짐 — 홈 화면에 입력 칸이 보여요' : '지금: 꺼짐';
+}
+document.getElementById('btn-nl-toggle').addEventListener('click', () => {
+  const turnOn = !nlEnabled();
+  try { if (turnOn) localStorage.setItem(NL_ON_KEY, '1'); else localStorage.removeItem(NL_ON_KEY); } catch (_) { /* 아래에서 확인 */ }
+  if (nlEnabled() !== turnOn) { applyNLOption(); toast('설정을 저장하지 못했어요. 저장 공간을 확인해 주세요'); return; }
+  applyNLOption();
+  toast(turnOn ? '문장으로 입력을 켰어요 — 홈 화면에서 쓸 수 있어요' : '문장으로 입력을 껐어요');
 });
 
 function renderNLConfirm() {
@@ -3182,7 +3223,7 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
 // 전체 초기화: 장부·읽지 못한 원본 보관본·마지막 백업 날짜와 그에 딸린 메모리 상태를 함께 지운다.
 // 반환: 지우지 못한 키 목록(빈 배열이면 성공).
 function wipeAllStorage() {
-  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY];
+  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY, NL_ON_KEY];
   for (const k of keys) { try { localStorage.removeItem(k); } catch (_) { /* 아래에서 남았는지 확인 */ } }
   const left = keys.filter(k => { try { return localStorage.getItem(k) !== null; } catch (_) { return true; } });
   if (left.length) return left;
@@ -3196,6 +3237,7 @@ function wipeAllStorage() {
   resetLiveSearch(); prefillQuery = '';
   regList.key = ''; regList.status = 'idle'; regList.items = [];
   document.getElementById('nl-input').value = '';
+  applyNLOption();
   renderBanner(); renderBackupInfo();
   return [];
 }
@@ -3221,8 +3263,10 @@ function afterRecordSaved() {
 window.addEventListener('storage', e => {
   if (e.key !== STORAGE_KEY && e.key !== null) {
     if (e.key === BACKUP_AT_KEY) { renderBackupInfo(); renderBackupReminder(); }
+    if (e.key === NL_ON_KEY) applyNLOption();
     return;
   }
+  if (e.key === null) applyNLOption();   // 저장소가 통째로 비워졌을 때
   const prevRegion = db.settings.region;
   loadDB();
   if (db.settings.region !== prevRegion) { resetLiveSearch(); regList.key = ''; regList.status = 'idle'; }
@@ -3246,6 +3290,7 @@ document.querySelectorAll('#tabbar button').forEach(b => {
 
 paintPersonalNotes();
 loadDB();
+applyNLOption();
 renderBanner();
 showScreen(db.settings.region ? 'screen-home' : 'screen-setup');
 </script>

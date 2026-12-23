@@ -406,6 +406,70 @@ await section('⑦ 약관·방침 링크', async () => {
   }
 });
 
+await section('⑧ 문장으로 입력 — 선택 기능(기본 끔, 사용자 지시 2026-12-23)', async () => {
+  const NL = KEY + '_nl';
+  const data = D([st('s0', '만리성', '능동')], [tx('t0', 's0', '충전', 27000, PAST)]);
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+    const w = '[' + vp.width + 'px] ';
+    const ctx = await newCtx(vp);
+    const page = await openApp(ctx, data);
+    ok(!(await visible(page, '#nl-input')) && !(await visible(page, '#btn-nl-parse')) && !(await visible(page, '#btn-nl-voice')), w + '기본: 홈에 문장 입력 칸·[인식하기]·[말로 입력]이 보이지 않는다');
+    const homeText = await innerOf(page, '#screen-home');
+    ok(!/문장으로 입력|음성인식|말로 입력|인식하기/.test(homeText), w + '기본: 홈 글자에 문장 입력·음성 안내가 없다');
+    ok(/전체 남은 선금/.test(homeText) && (await homeTotal(page)) === '27,000원' && /만리성/.test(homeText), w + '기본: 전체 남은 선금과 내 음식점은 그대로 보인다');
+    ok(await page.evaluate(k => localStorage.getItem(k), NL) === null, w + '기본: 보조 키가 없다(꺼짐)');
+    const before = await storedRaw(page);
+    // 관리 화면의 선택 기능 카드
+    await page.click('#tabbar button[data-screen="screen-manage"]'); await page.waitForTimeout(100);
+    ok(await visible(page, '#mgmt-nl') && await visible(page, '#btn-nl-toggle'), w + '관리 화면에 [선택 기능] 카드와 버튼이 있다');
+    ok((await innerOf(page, '#btn-nl-toggle')).trim() === '켜기' && /지금: 꺼짐/.test(await innerOf(page, '#mgmt-nl-state')), w + '꺼진 상태: 버튼 [켜기]·"지금: 꺼짐"');
+    const geo = await page.evaluate(() => { const b = document.getElementById('btn-nl-toggle').getBoundingClientRect(); return { h: b.height, right: b.right, vw: document.documentElement.clientWidth, over: document.documentElement.scrollWidth > document.documentElement.clientWidth }; });
+    ok(geo.h >= 40 && geo.right <= geo.vw && !geo.over, w + '버튼 높이 40px 이상·가로 넘침 없음 — ' + JSON.stringify(geo));
+    await page.click('#btn-nl-toggle'); await page.waitForTimeout(100);
+    ok(await page.evaluate(k => localStorage.getItem(k), NL) === '1', w + '[켜기] → 보조 키 "1"');
+    ok((await innerOf(page, '#btn-nl-toggle')).trim() === '끄기' && /지금: 켜짐/.test(await innerOf(page, '#mgmt-nl-state')), w + '켠 상태: 버튼 [끄기]·"지금: 켜짐"');
+    ok(/켰어요/.test(await toastText(page)), w + '켰다는 알림');
+    ok((await storedRaw(page)) === before, w + '켜도 장부(원본 키)는 한 글자도 바뀌지 않는다');
+    await page.click('#tabbar button[data-screen="screen-home"]'); await page.waitForTimeout(100);
+    ok(await visible(page, '#nl-input') && await visible(page, '#btn-nl-parse') && await visible(page, '#btn-nl-voice'), w + '켜면 홈에 문장 입력 칸·버튼이 보인다');
+    // 켠 상태에서 예전처럼 동작: 문장 → 확인 카드 → 저장
+    await page.fill('#nl-input', '만리성에 오늘 9000원 사용했어'); await page.click('#btn-nl-parse'); await page.waitForTimeout(100);
+    ok(await visible(page, '#btn-nl-save'), w + '켠 상태: 문장을 인식하면 확인 카드가 뜬다');
+    // 다시 열어도 켜진 채
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
+    ok(await visible(page, '#nl-input'), w + '다시 열어도 켜진 채다');
+    // 확인 카드가 떠 있을 때 끄면: 칸·카드가 사라지고 적던 문장·대기 결과를 버린다
+    await page.fill('#nl-input', '만리성에 오늘 9000원 사용했어'); await page.click('#btn-nl-parse'); await page.waitForTimeout(100);
+    await page.click('#tabbar button[data-screen="screen-manage"]'); await page.waitForTimeout(100);
+    await page.click('#btn-nl-toggle'); await page.waitForTimeout(100);
+    ok(await page.evaluate(k => localStorage.getItem(k), NL) === null, w + '[끄기] → 보조 키를 지운다');
+    await page.click('#tabbar button[data-screen="screen-home"]'); await page.waitForTimeout(100);
+    ok(!(await visible(page, '#nl-input')) && !(await visible(page, '#btn-nl-save')), w + '끄면 홈의 입력 칸·확인 카드가 사라진다');
+    ok(await page.evaluate(() => document.getElementById('nl-input').value === '' && document.getElementById('nl-confirm').innerHTML === ''), w + '끄면 적던 문장·확인 대기 결과를 버린다');
+    ok((await storedRaw(page)) === before && (await homeTotal(page)) === '27,000원', w + '켰다 꺼도 장부·잔액은 그대로');
+    await ctx.close();
+  }
+  // 백업 파일에는 들어가지 않고, 전체 초기화는 보조 키까지 지운다
+  const ctx = await newCtx({ width: 390, height: 844 });
+  const page = await openApp(ctx, data, { [NL]: '1' });
+  ok(await visible(page, '#nl-input'), '보조 키가 "1"인 기기는 열자마자 입력 칸이 보인다');
+  await page.click('#tabbar button[data-screen="screen-manage"]'); await page.waitForTimeout(100);
+  const dl = await download(page, '#btn-backup');
+  ok(!!dl && JSON.stringify(Object.keys(JSON.parse(dl.text)).sort()) === JSON.stringify(['settings', 'stores', 'transactions']) && JSON.stringify(JSON.parse(dl.text).settings) === JSON.stringify({ region: '서울 광진구' }), '백업 파일 형식은 예전 그대로(선택 기능 값은 들어가지 않는다)');
+  ok(JSON.stringify(Object.keys(await stored(page)).sort()) === JSON.stringify(['settings', 'stores', 'transactions']) && JSON.stringify((await stored(page)).settings) === JSON.stringify({ region: '서울 광진구' }), '장부(원본 키) 형식도 그대로');
+  // 다른 창에서 끄면 이 창도 따라간다(storage 이벤트)
+  const page2 = await ctx.newPage(); await page2.goto(base, { waitUntil: 'domcontentloaded' }); await page2.waitForTimeout(150);
+  await page2.click('#tabbar button[data-screen="screen-manage"]'); await page2.click('#btn-nl-toggle'); await page2.waitForTimeout(200);
+  ok((await innerOf(page, '#btn-nl-toggle')).trim() === '켜기', '다른 창에서 끄면 이 창의 버튼도 [켜기]로 바뀐다');
+  await page2.click('#btn-nl-toggle'); await page2.waitForTimeout(200); await page2.close();
+  ok(await page.evaluate(k => localStorage.getItem(k), NL) === '1', '다시 켠 상태로 초기화 검사');
+  await page.click('#btn-reset'); await page.waitForTimeout(100); await page.click('#ask-ok'); await page.waitForTimeout(100); await page.click('#ask-ok'); await page.waitForTimeout(200);
+  const left = await page.evaluate(() => Object.keys(localStorage));
+  ok(left.length === 0, '전체 초기화는 선택 기능 보조 키까지 지운다 — 남은 키: ' + left.join(','));
+  ok(await page.evaluate(() => document.getElementById('nl-wrap').style.display === 'none'), '초기화 뒤에는 다시 꺼진 상태');
+  await ctx.close();
+});
+
 ok(dialogs === 0, '기기 기본 팝업(confirm/prompt/alert)은 한 번도 뜨지 않는다');
 ok(pageErrors.length === 0, '페이지 예외 없음' + (pageErrors.length ? ' — ' + pageErrors.slice(0, 3).join(' | ') : ''));
 

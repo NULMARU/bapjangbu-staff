@@ -69,13 +69,13 @@ async function openApp(ctx, data, extraLs) {
   page.on('pageerror', e => pageErrors.push(String(e)));
   page.on('dialog', d => { dialogs++; d.dismiss().catch(() => {}); });
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  if (data !== undefined || extraLs) {
-    await page.evaluate(([k, v, extra]) => {
-      if (v !== null) localStorage.setItem(k, v);
-      for (const [kk, vv] of Object.entries(extra || {})) localStorage.setItem(kk, vv);
-    }, [KEY, data === undefined ? null : (typeof data === 'string' ? data : JSON.stringify(data)), extraLs || null]);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-  }
+  // 문장으로 입력은 선택 기능(기본 끔)이 됐다 — 이 하니스는 문장 입력을 검사하므로 켠 기기로 연다(기본 끔은 personal.e2e가 본다)
+  await page.evaluate(([k, v, extra]) => {
+    localStorage.setItem(k + '_nl', '1');
+    if (v !== null) localStorage.setItem(k, v);
+    for (const [kk, vv] of Object.entries(extra || {})) localStorage.setItem(kk, vv);
+  }, [KEY, data === undefined ? null : (typeof data === 'string' ? data : JSON.stringify(data)), extraLs || null]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(150);
   return page;
 }
