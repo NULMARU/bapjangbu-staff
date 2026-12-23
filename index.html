@@ -424,6 +424,18 @@
   .banner.info { background: #fffdf6; border-color: var(--gold); }
   .banner .row { margin-top: 8px; flex-wrap: wrap; }
   .banner .row > * { flex: 1 1 auto; }
+  /* 홈 화면에 추가 안내(2026-12-23) — 폰·태블릿 브라우저 탭에서 열었을 때만 그린다 */
+  .install-box { text-align: left; }
+  .install-box .install-title { display: block; font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .install-box ol { margin: 6px 0 6px 20px; padding: 0; }
+  .install-box li { margin: 4px 0; }
+  .install-box .install-why { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; }
+  .install-url { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .install-url span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; user-select: all; -webkit-user-select: all; }
+  .install-url .btn { flex: 0 0 auto; }
+  .install-skip { display: block; width: 100%; margin-top: 10px; padding: 12px 4px; min-height: 44px; background: none; border: 0; font: inherit; font-size: 14px;
+    color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #home-install:empty, #setup-install:empty { display: none; }
   #modal-ask { z-index: 150; }
   .ask-body p { font-size: 15px; line-height: 1.6; margin-bottom: 8px; word-break: keep-all; }
   .ask-body p.warn { color: var(--dancheong); font-weight: 700; }
@@ -555,6 +567,9 @@
     <h1>밥장부 개인용</h1>
     <p class="sub" id="setup-intro">음식점에 맡긴 선금과 쓴 돈을 내 폰에 적어 두는 개인 기록장이에요.<br>직원·손님 누구나 쓸 수 있어요.</p>
     <div class="personal-note" id="setup-note"></div>
+    <!-- 홈 화면에 추가 안내 — 아이폰·앱 안 브라우저는 이 안내가 먼저 나오고(아래 설정 묶음은 [… 그냥 쓸게요]를 눌러야 보인다), 안드로이드는 안내만 얹는다 -->
+    <div id="setup-install"></div>
+    <div id="setup-form">
     <p class="sub">인적사항은 받지 않아요. 이용 지역만 알려 주세요.<br>기록은 이 폰에만 저장되고 앱 잠금은 없어요 — 폰 잠금화면을 사용해 주세요.</p>
     <div class="card">
       <div class="label">이용 지역 (시·군·구)</div>
@@ -575,6 +590,7 @@
       </div>
     </div>
     <button class="btn" id="btn-setup-done">시작하기</button>
+    </div>
   </section>
 
   <!-- ① 홈(현황) -->
@@ -639,6 +655,7 @@
         <div class="t-region" id="home-region"></div>
       </div>
     </div>
+    <div id="home-install"></div>
     <div id="home-backup-reminder"></div>
 
     <!-- 문장으로 입력(선택 기능) — 관리 화면에서 켰을 때만 보인다(applyNLOption) -->
@@ -795,6 +812,15 @@
       <button class="btn" id="btn-tx-save" style="margin-top:16px;">수정 저장</button>
       <button class="btn danger" id="btn-tx-delete" style="margin-top:8px;">삭제</button>
       <button class="btn gray" id="btn-tx-close" style="margin-top:8px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 홈 화면에 추가하는 방법 (2026-12-23) — 홈의 안내 줄 [방법 보기] -->
+  <div class="modal-bg" id="modal-install">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <h2 id="install-modal-title">홈 화면에 추가하기</h2>
+      <div id="install-modal-body"></div>
+      <button class="btn gray" id="btn-install-close" style="margin-top:14px;">닫기</button>
     </div>
   </div>
 
@@ -996,6 +1022,8 @@ const RESCUE_KEY = STORAGE_KEY + '_rescue';
 const BACKUP_AT_KEY = STORAGE_KEY + '_backup_at';   // 마지막 백업 파일 내려받은 날(YYYY-MM-DD) — 기기 전용 보조 키
 // 문장으로 입력(선택 기능)을 켰는지 — 기기 전용 보조 키('1'이면 켬, 없으면 끔). 장부 형식·백업 파일에는 넣지 않는다.
 const NL_ON_KEY = STORAGE_KEY + '_nl';
+// 안드로이드의 [홈 화면에 추가] 안내를 그만 보기로 했는지 — 기기 전용 보조 키('1'). 아이폰·앱 안 브라우저의 안내는 기억하지 않는다(기록을 잃을 수 있는 자리라 열 때마다 알린다).
+const INSTALL_OFF_KEY = STORAGE_KEY + '_install_off';
 const EMPTY_DB = () => ({ settings: { region: null }, stores: [], transactions: [] });
 const rescue = { active: false, kind: '', dropped: 0, raw: '', stored: false, dismissed: false };
 let writeLocked = false;   // 원본을 따로 보관하지 못했으면 덮어쓰기 전에 내려받게 한다
@@ -1572,6 +1600,7 @@ function showScreen(id) {
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.screen === id));
   document.getElementById('tabbar').classList.toggle('show', id !== 'screen-setup');
   document.getElementById('appbar').classList.toggle('show', id !== 'screen-setup');
+  renderInstall();
   // 다른 화면으로 가면 확인 대기 중인 문장 인식 결과는 버린다(돌아왔을 때 옛 결과로 저장되지 않게)
   if (id !== 'screen-home' && nlPending) { nlPending = null; renderNLConfirm(); }
   if (id === 'screen-input') {
@@ -1710,6 +1739,153 @@ function renderHome() {
     wrap.appendChild(div);
   }
 }
+
+/* ===== 홈 화면에 추가 안내 (사용자 결정 2026-12-23) =====
+   기록은 이 폰의 브라우저 저장 공간에만 있다. 아이폰·아이패드는 사파리 탭과 홈 화면 앱의 저장 공간이 따로이고, 사파리는 오래 열지 않은
+   사이트의 기록을 지울 수 있다 — 그래서 아이폰은 **처음 설정 전에 설치 안내가 먼저** 나온다(막지는 않는다: 글씨로 지나갈 수 있고, 지나간 것은
+   이번 실행 동안만 기억한다 — 음식점 앱 beta.64와 같은 원칙). 안드로이드 크롬은 탭과 설치 앱이 같은 기록을 쓰므로 버튼 한 줄로 권하고 [그만 보기]를 둔다.
+   앱 안 브라우저(카카오톡 등)는 밖으로 나가는 방법 + [주소 복사]. 설치된 앱·PC에서는 아무것도 그리지 않는다(화면 변화 0).
+   판별은 순수 함수 installEnv(음식점 앱과 같은 규칙). */
+const INSTALLED_DISPLAY_MODES = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'];
+const INSTALL_ICON_NAME = '‘밥장부 개인용’';
+function installEnv(o) {
+  const src = o || {}, ua = String(src.ua || ''), touch = Number(src.maxTouchPoints) || 0;
+  if (src.standalone || src.navStandalone === true) return 'installed';
+  const ipadMac = /Macintosh/.test(ua) && touch > 1 && !/Chrome\/|Chromium|Firefox\/|Edg\//.test(ua);
+  const ios = /iPhone|iPad|iPod/.test(ua) || ipadMac;
+  const android = /Android/i.test(ua) || (String(src.platform || '') === 'Android' && !ios);
+  if (/KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|BAND\//i.test(ua)) return 'inapp';
+  if (android && /; ?wv\)/.test(ua)) return 'inapp';
+  if (ios) { if (/CriOS|FxiOS|EdgiOS|OPiOS|Whale\//.test(ua)) return 'ios-other'; if (!/Safari\//.test(ua)) return 'inapp'; return 'ios-safari'; }
+  if (android) { if (/SamsungBrowser|Whale\/|EdgA|OPR\/|Firefox\/|YaBrowser|MiuiBrowser|UCBrowser|HuaweiBrowser|HeyTapBrowser/i.test(ua)) return 'android-other'; return /Chrome\//.test(ua) ? 'android-chrome' : 'android-other'; }
+  return 'desktop';
+}
+function installEnvNow() {
+  let sa = false;
+  try { sa = !!(window.matchMedia && INSTALLED_DISPLAY_MODES.some(m => window.matchMedia('(display-mode: ' + m + ')').matches)); } catch (_) { /* 무시 */ }
+  let platform = '';
+  try { platform = String((navigator.userAgentData && navigator.userAgentData.platform) || ''); } catch (_) { /* 무시 */ }
+  return installEnv({ ua: navigator.userAgent, standalone: sa, navStandalone: navigator.standalone === true, maxTouchPoints: navigator.maxTouchPoints, platform });
+}
+const installIsAndroid = env => env === 'android-chrome' || env === 'android-other';
+const installIsGate = env => env === 'ios-safari' || env === 'ios-other' || env === 'inapp';   // 기록을 잃을 수 있는 자리 — 처음 설정 앞에 선다
+function installIsAndroidUa() { return /Android/i.test(navigator.userAgent); }
+function installIsIpad() { const ua = navigator.userAgent; return /iPad/.test(ua) || (/Macintosh/.test(ua) && (Number(navigator.maxTouchPoints) || 0) > 1); }
+function installAppUrl() { try { return location.origin + location.pathname; } catch (_) { return 'https://staff.bapjangbu.com/'; } }
+function installChromeHref() {
+  const u = installAppUrl(); const m = u.match(/^(https?):\/\/(.+)$/);
+  return m ? 'intent://' + m[2] + '#Intent;scheme=' + m[1] + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end' : u;
+}
+function installOff() { try { return localStorage.getItem(INSTALL_OFF_KEY) === '1'; } catch (_) { return false; } }
+let installEvt = null;            // 안드로이드 크롬의 설치 창(beforeinstallprompt) — 붙잡아 두었다가 버튼을 누를 때 한 번 쓴다
+let installAccepted = false;      // 이번 실행에서 설치를 받아들임
+let installGatePassed = false;    // 아이폰·앱 안 브라우저: 처음 화면의 안내를 지나감(이번 실행 동안만)
+let installHiddenRun = false;     // 홈의 안내 줄 [닫기](이번 실행 동안만)
+const installPromptReady = () => !!(installEvt && typeof installEvt.prompt === 'function');
+const hasAnyRecord = () => db.stores.length > 0 || db.transactions.length > 0 || unreadableTx.length > 0;
+// 설치 방법 본문(아이폰 사파리·다른 아이폰 브라우저·앱 안 브라우저) — 처음 화면과 [방법 보기] 창이 같은 글을 쓴다
+function installStepsHtml(env) {
+  const urlRow = '<div class="install-url"><span id="install-url-text"></span><button type="button" class="btn small ghost" data-install="copy">주소 복사</button></div>';
+  if (env === 'ios-safari') {
+    return '<ol><li>화면 ' + (installIsIpad() ? '위' : '아래') + '의 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요. 안 보이면 <b>⋯</b>를 먼저 눌러요.</li>' +
+      '<li><b>[홈 화면에 추가]</b>를 눌러요.</li><li>홈 화면의 <b>' + INSTALL_ICON_NAME + '</b> 아이콘으로 열어 시작해요.</li></ol>';
+  }
+  if (env === 'ios-other') {
+    return '<ol><li>아래 주소를 복사해 <b>사파리</b>에서 열어요.</li><li>사파리의 <b>공유 버튼</b> → <b>[홈 화면에 추가]</b>를 눌러요.</li>' +
+      '<li>홈 화면의 <b>' + INSTALL_ICON_NAME + '</b> 아이콘으로 열어 시작해요.</li></ol>' + urlRow;
+  }
+  // 앱 안 브라우저(카카오톡 등)
+  return installIsAndroidUa()
+    ? '<ol><li>아래 <b>[크롬으로 열기]</b>를 눌러요(안 되면 오른쪽 위 <b>⋮</b> → <b>[다른 브라우저로 열기]</b>).</li><li>크롬에서 <b>[홈 화면에 추가]</b>를 눌러요.</li></ol>' +
+      '<a class="btn" id="install-chrome-link" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">크롬으로 열기</a>' + urlRow
+    : '<ol><li>화면의 <b>공유 버튼</b>(또는 <b>⋯</b>) → <b>[사파리로 열기]</b>를 눌러요. 없으면 아래 주소를 복사해 사파리에 붙여 넣어요.</li>' +
+      '<li>사파리의 <b>공유 버튼</b> → <b>[홈 화면에 추가]</b>를 눌러요.</li><li>홈 화면의 <b>' + INSTALL_ICON_NAME + '</b> 아이콘으로 열어 시작해요.</li></ol>' + urlRow;
+}
+const INSTALL_WHY = '지금 화면에서 적은 기록은 아이콘으로 연 앱에 보이지 않고, 오래 열지 않으면 지워질 수 있어요.';
+const INSTALL_SKIP_LABEL = { 'ios-safari': '설치 없이 사파리에서 쓸게요', 'ios-other': '이 브라우저에서 그냥 쓸게요', 'inapp': '여기서 그냥 쓸게요' };
+function installFillDynamic(root) {
+  const t = root.querySelector('#install-url-text'); if (t) t.textContent = installAppUrl();
+  const a = root.querySelector('#install-chrome-link'); if (a) a.setAttribute('href', installChromeHref());
+  root.querySelectorAll('[data-install]').forEach(b => b.addEventListener('click', () => installAct(b.dataset.install)));
+}
+// 안드로이드 한 줄 안내(처음 화면·홈 공통)
+function installAndroidHtml(env) {
+  if (installAccepted) return '<b class="install-title">✓ 홈 화면에 아이콘을 만들었어요</b><div>다음부터는 홈 화면의 <b>' + INSTALL_ICON_NAME + '</b> 아이콘으로 열어 주세요. 기록은 그대로 이어져요.</div>';
+  const how = (env === 'android-chrome' && installPromptReady())
+    ? '<div class="row"><button type="button" class="btn small" data-install="prompt">홈 화면에 추가</button><button type="button" class="btn small gray" data-install="off">그만 보기</button></div>'
+    : '<div>' + (env === 'android-chrome' ? '오른쪽 위 <b>⋮</b> 메뉴 → <b>[홈 화면에 추가]</b> 또는 <b>[앱 설치]</b>를 눌러 주세요.' : '브라우저 메뉴에서 <b>[홈 화면에 추가]</b>를 눌러 주세요.') + '</div>' +
+      '<div class="row"><button type="button" class="btn small gray" data-install="off">그만 보기</button></div>';
+  return '<b class="install-title">홈 화면에 추가해 두세요</b><div>' + INSTALL_ICON_NAME + ' 아이콘으로 바로 열 수 있어요. 기록은 그대로예요.</div>' + how;
+}
+function renderInstall() {
+  const env = installEnvNow();
+  const setupSlot = document.getElementById('setup-install'), homeSlot = document.getElementById('home-install'), form = document.getElementById('setup-form');
+  setupSlot.innerHTML = ''; homeSlot.innerHTML = ''; form.style.display = '';
+  if (env === 'installed' || env === 'desktop') return;
+  const box = (cls, html) => { const d = document.createElement('div'); d.className = 'banner info install-box ' + cls; d.setAttribute('role', 'note'); d.innerHTML = html; installFillDynamic(d); return d; };
+  if (installIsAndroid(env)) {
+    if (installOff() && !installAccepted) return;
+    setupSlot.appendChild(box('install-android', installAndroidHtml(env)));
+    homeSlot.appendChild(box('install-android', installAndroidHtml(env)));
+    return;
+  }
+  // 아이폰·아이패드·앱 안 브라우저
+  if (!db.settings.region && !installGatePassed) {
+    setupSlot.appendChild(box('install-gate', '<b class="install-title">먼저 홈 화면에 추가해 주세요</b>' + installStepsHtml(env) +
+      '<div class="install-why">' + INSTALL_WHY + '</div><button type="button" class="install-skip" data-install="skip">' + INSTALL_SKIP_LABEL[env] + '</button>'));
+    form.style.display = 'none';      // 설치 안내가 먼저 — 지나가면 아래 설정 묶음이 나온다
+    return;
+  }
+  if (!installHiddenRun) {
+    homeSlot.appendChild(box('install-home', '<b class="install-title">홈 화면에 추가해서 써 주세요</b><div>' + INSTALL_WHY + '</div>' +
+      '<div class="row"><button type="button" class="btn small" data-install="how">방법 보기</button><button type="button" class="btn small gray" data-install="hide">닫기</button></div>'));
+  }
+}
+function openInstallModal() {
+  const env = installEnvNow();
+  const body = document.getElementById('install-modal-body');
+  // 이미 적은 기록이 있으면 옮기는 순서부터(아이콘 앱은 빈 장부로 시작한다 — 백업 파일로만 옮길 수 있다)
+  const move = hasAnyRecord()
+    ? '<div class="banner"><b>이미 적은 기록이 있어요.</b> 아이콘으로 연 앱에는 보이지 않으니 이렇게 옮겨 주세요.<ol style="margin:6px 0 0 20px;padding:0;">' +
+      '<li>먼저 <b>관리</b> → <b>[백업(내보내기)]</b>로 파일을 저장해요.</li><li>아래 순서대로 홈 화면에 추가해요.</li>' +
+      '<li>아이콘으로 연 앱의 <b>관리</b> → <b>[복원(가져오기)]</b>에서 그 파일을 골라요.</li></ol></div>'
+    : '';
+  body.innerHTML = move + '<div class="install-box">' + installStepsHtml(installIsGate(env) ? env : 'ios-safari') + '<div class="install-why">' + INSTALL_WHY + '</div></div>';
+  installFillDynamic(body);
+  document.getElementById('modal-install').classList.add('show');
+}
+async function installAct(what) {
+  if (what === 'skip') { installGatePassed = true; renderInstall(); return; }
+  if (what === 'hide') { installHiddenRun = true; renderInstall(); return; }
+  if (what === 'how') { openInstallModal(); return; }
+  if (what === 'off') {
+    try { localStorage.setItem(INSTALL_OFF_KEY, '1'); } catch (_) { /* 저장이 막혀도 이번 실행 동안은 숨긴다 */ }
+    if (!installOff()) { document.getElementById('setup-install').innerHTML = ''; document.getElementById('home-install').innerHTML = ''; return; }
+    renderInstall(); return;
+  }
+  if (what === 'copy') {
+    const u = installAppUrl(); let okCopy = false;
+    try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { await navigator.clipboard.writeText(u); okCopy = true; } } catch (_) { okCopy = false; }
+    if (!okCopy) {
+      try { const t = document.createElement('textarea'); t.value = u; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(t); t.select(); okCopy = !!document.execCommand('copy'); t.remove(); } catch (_) { okCopy = false; }
+    }
+    toast(okCopy ? '주소를 복사했어요. ' + (installIsAndroidUa() ? '크롬' : '사파리') + '을 열고 주소창에 붙여 넣어 주세요' : '복사가 안 됐어요. 주소를 길게 눌러 복사해 주세요');
+    return;
+  }
+  if (what === 'prompt') {
+    const ev = installEvt;
+    if (!installPromptReady()) { renderInstall(); toast('오른쪽 위 ⋮ 메뉴에서 [홈 화면에 추가]를 눌러 주세요'); return; }
+    installEvt = null; let outcome = '';
+    try { const p = ev.prompt(); const c = await (ev.userChoice || p); outcome = String((c && c.outcome) || ''); } catch (_) { /* 무시 */ }
+    if (outcome === 'accepted') installAccepted = true;
+    renderInstall();
+    if (outcome === 'accepted') toast('홈 화면에 ' + INSTALL_ICON_NAME + ' 아이콘을 만들었어요');
+  }
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });   // 크롬의 작은 막대 대신 우리 버튼으로(같은 일을 두 번 묻지 않게)
+window.addEventListener('appinstalled', () => { installEvt = null; installAccepted = true; renderInstall(); });
+document.getElementById('btn-install-close').addEventListener('click', () => document.getElementById('modal-install').classList.remove('show'));
+document.getElementById('modal-install').addEventListener('click', e => { if (e.target.id === 'modal-install') e.currentTarget.classList.remove('show'); });
 
 /* ===== 잔액 맞추기 (사용자 결정 2026-12-23) =====
    가게 태블릿(또는 증표)에 보이는 남은 잔액 하나만 적으면, 내 기록과의 차이를 사용(줄었을 때)·충전(늘었을 때) 한 줄로 적는다.
@@ -3451,7 +3627,7 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
 // 전체 초기화: 장부·읽지 못한 원본 보관본·마지막 백업 날짜와 그에 딸린 메모리 상태를 함께 지운다.
 // 반환: 지우지 못한 키 목록(빈 배열이면 성공).
 function wipeAllStorage() {
-  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY, NL_ON_KEY];
+  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY, NL_ON_KEY, INSTALL_OFF_KEY];
   for (const k of keys) { try { localStorage.removeItem(k); } catch (_) { /* 아래에서 남았는지 확인 */ } }
   const left = keys.filter(k => { try { return localStorage.getItem(k) !== null; } catch (_) { return true; } });
   if (left.length) return left;
@@ -3467,6 +3643,7 @@ function wipeAllStorage() {
   document.getElementById('nl-input').value = '';
   applyNLOption();
   closeBalModal();
+  installGatePassed = false; installHiddenRun = false; renderInstall();
   renderBanner(); renderBackupInfo();
   return [];
 }
@@ -3493,6 +3670,7 @@ window.addEventListener('storage', e => {
   if (e.key !== STORAGE_KEY && e.key !== null) {
     if (e.key === BACKUP_AT_KEY) { renderBackupInfo(); renderBackupReminder(); }
     if (e.key === NL_ON_KEY) applyNLOption();
+    if (e.key === INSTALL_OFF_KEY) renderInstall();
     return;
   }
   if (e.key === null) applyNLOption();   // 저장소가 통째로 비워졌을 때
