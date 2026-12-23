@@ -123,7 +123,7 @@ await section('② 설치된 앱·PC에서는 아무것도 그리지 않는다',
     await page.click('#btn-setup-done'); await page.waitForTimeout(120);
     ok(await screenId(page) === 'screen-home' && (await htmlOf(page, '#home-install')) === '', tag + ': 홈에도 안내가 없다');
     ok(!/홈 화면에 추가/.test(await textOf(page, '#screen-home')), tag + ': 홈 글자에 "홈 화면에 추가"가 없다');
-    ok(JSON.stringify(await lsKeys(page)) === JSON.stringify([KEY]), tag + ': 저장 키는 원본 키 하나 — ' + (await lsKeys(page)).join(','));
+    ok(JSON.stringify(await lsKeys(page)) === JSON.stringify([KEY, KEY + '_terms']), tag + ': 저장 키는 원본 키와 약관 동의 판뿐(설치 안내가 남기는 키 없음) — ' + (await lsKeys(page)).join(','));
     await ctx.close();
   }
 });
@@ -163,7 +163,7 @@ await section('③ 아이폰 사파리 — 처음 설정 앞에 설치 안내가
   ok((await htmlOf(page, '#home-install')) === '', '[닫기] → 안내 줄이 사라진다');
   await page.evaluate(() => { showScreen('screen-manage'); showScreen('screen-home'); }); await page.waitForTimeout(80);
   ok((await htmlOf(page, '#home-install')) === '', '화면을 오가도 이번 실행 동안은 다시 뜨지 않는다');
-  ok(JSON.stringify(await lsKeys(page)) === JSON.stringify([KEY]), '닫은 것을 기기에 남기지 않는다 — ' + (await lsKeys(page)).join(','));
+  ok(JSON.stringify(await lsKeys(page)) === JSON.stringify([KEY, KEY + '_terms']), '닫은 것을 기기에 남기지 않는다 — ' + (await lsKeys(page)).join(','));
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
   ok(await visible(page, '#home-install .install-home'), '다시 열면 안내 줄이 또 보인다(기록을 잃을 수 있는 자리라 기억하지 않는다)');
   await ctx.close();

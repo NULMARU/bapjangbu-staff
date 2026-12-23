@@ -427,6 +427,9 @@
   /* 서비스 단계 꼬리표 "(베타)" — 글자는 BRAND_STAGE 한 곳(paintBrandStage). 비어 있으면 아무것도 그리지 않는다 */
   .brand-tag { margin-left: 4px; font-family: var(--sans, inherit); font-size: .62em; font-weight: 700; letter-spacing: 0; color: var(--ink-soft); white-space: nowrap; vertical-align: baseline; }
   .brand-tag:empty { display: none; }
+  .terms-line { margin-top: 12px; font-size: 13.5px; }
+  .terms-line a, #home-terms a { color: var(--indigo); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; padding: 12px 2px; }
+  #home-terms:empty { display: none; }
   .app-info div { font-size: 14px; line-height: 1.7; color: var(--ink-soft); word-break: keep-all; }
   .app-info .app-copy { margin-top: 8px; font-size: 12px; text-align: center; }
   /* 홈 화면에 추가 안내(2026-12-23) — 폰·태블릿 브라우저 탭에서 열었을 때만 그린다 */
@@ -595,6 +598,8 @@
       </div>
     </div>
     <button class="btn" id="btn-setup-done">시작하기</button>
+    <!-- 약관 판 2026-12d 제3조 ①: 개인용 앱은 [시작하기]를 누르면 이용 계약이 성립한다 — 그 사실을 버튼 바로 아래에서 말한다 -->
+    <p class="sub terms-line" id="setup-terms">[시작하기]를 누르면 <a href="https://app.bapjangbu.com/docs/terms.html" target="_blank" rel="noopener">이용약관</a>에 동의하게 돼요. · <a href="https://app.bapjangbu.com/docs/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
     </div>
   </section>
 
@@ -660,6 +665,7 @@
         <div class="t-region" id="home-region"></div>
       </div>
     </div>
+    <div id="home-terms"></div>
     <div id="home-install"></div>
     <div id="home-backup-reminder"></div>
 
@@ -929,7 +935,11 @@ const SIDO_FULL = {
    데이터 저장 (localStorage: bapjangbu_staff_v1)
 ===================================================== */
 // 앱 버전 — 숫자(beta.N)는 sw.js 캐시 이름의 vN과 같게 올린다(하니스가 대조한다).
-const APP_VERSION = '1.0.0-beta.14';
+const APP_VERSION = '1.0.0-beta.15';
+// 이용약관 판 — 음식점 앱·담당자 웹과 같은 문서의 판(본체 리포 harness/service-stage.json의 termsVer). 약관이 개정되면 이 값도 함께 올린다.
+// 이 기기가 동의한 판은 기기 전용 보조 키(TERMS_KEY)에 둔다. 판이 다르면 홈에 "동의해 주세요" 줄이 뜬다(쓰는 것을 막지는 않는다 — 멈출 서버 기능이 없다).
+const TERMS_VER = '2026-12d';
+const TERMS_URL = 'https://app.bapjangbu.com/docs/terms.html';
 const APP_NAME = '밥장부 개인용';
 // 서비스 단계 꼬리표(사용자 지시 2026-12-23 — 음식점 앱과 같이 정식판 전까지 "(베타)"). 정식판에서 떼려면 이 값을 ''로 바꾸면 된다.
 // 홈 화면 아이콘 이름(manifest·apple-mobile-web-app-title)에는 붙이지 않는다 — 설치한 아이콘 이름이 바뀌지 않게.
@@ -1056,6 +1066,33 @@ const BACKUP_AT_KEY = STORAGE_KEY + '_backup_at';   // 마지막 백업 파일 �
 const NL_ON_KEY = STORAGE_KEY + '_nl';
 // 안드로이드의 [홈 화면에 추가] 안내를 그만 보기로 했는지 — 기기 전용 보조 키('1'). 아이폰·앱 안 브라우저의 안내는 기억하지 않는다(기록을 잃을 수 있는 자리라 열 때마다 알린다).
 const INSTALL_OFF_KEY = STORAGE_KEY + '_install_off';
+const TERMS_KEY = STORAGE_KEY + '_terms';   // 이 기기가 동의한 약관 판(예: '2026-12d') — 기기 전용 보조 키
+function termsAgreedVer() { try { return localStorage.getItem(TERMS_KEY) || ''; } catch (_) { return ''; } }
+function termsAgree() { try { localStorage.setItem(TERMS_KEY, TERMS_VER); } catch (_) { /* 저장이 막히면 다음에 다시 묻는다 */ } return termsAgreedVer() === TERMS_VER; }
+// 홈의 약관 줄 — 설정을 마친 기기가 지금 판에 동의한 적이 없을 때만(처음 설정에서 [시작하기]를 누른 기기는 이미 동의했다)
+function renderTermsLine() {
+  const el = document.getElementById('home-terms');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!db.settings.region || termsAgreedVer() === TERMS_VER) return;
+  const changed = !!termsAgreedVer();
+  const d = document.createElement('div'); d.className = 'banner info'; d.id = 'terms-banner';
+  const t = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = changed ? '이용약관이 바뀌었어요' : '이용약관에 동의해 주세요';
+  t.appendChild(b);
+  t.appendChild(document.createTextNode(changed ? ' — 확인하고 동의해 주세요. ' : ' — 밥장부 개인용 앱에도 이용약관이 적용돼요. 동의하기 전에도 기록은 그대로 쓸 수 있어요. '));
+  const a = document.createElement('a'); a.href = TERMS_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '이용약관 보기';
+  t.appendChild(a);
+  d.appendChild(t);
+  const row = document.createElement('div'); row.className = 'row';
+  const okB = document.createElement('button'); okB.type = 'button'; okB.className = 'btn small'; okB.id = 'btn-terms-agree'; okB.textContent = '동의하고 계속';
+  okB.addEventListener('click', () => {
+    if (!termsAgree()) { toast('동의를 저장하지 못했어요. 저장 공간을 확인해 주세요'); return; }
+    renderTermsLine(); toast('동의해 주셔서 감사합니다');
+  });
+  row.appendChild(okB); d.appendChild(row);
+  el.appendChild(d);
+}
 const EMPTY_DB = () => ({ settings: { region: null }, stores: [], transactions: [] });
 const rescue = { active: false, kind: '', dropped: 0, raw: '', stored: false, dismissed: false };
 let writeLocked = false;   // 원본을 따로 보관하지 못했으면 덮어쓰기 전에 내려받게 한다
@@ -1667,6 +1704,7 @@ document.getElementById('btn-setup-done').addEventListener('click', () => {
   const snap = snapDB();
   db.settings.region = region;
   if (!saveDB(snap)) return;
+  termsAgree();                       // [시작하기] = 이용약관 동의(버튼 아래 줄이 그렇게 말한다) — 동의한 판을 기기에 적어 둔다
   showScreen('screen-home');
   toast(region + ' 설정 완료! 음식점을 등록해 보세요');
 });
@@ -1679,6 +1717,7 @@ const HOME_TX_LIMIT = 8;            // 카드 안에 보여줄 최근 내역 개
 
 function renderHome() {
   document.getElementById('home-total').textContent = comma(totalBalance()) + '원';
+  renderTermsLine();
   renderBackupReminder();
   const rgEl = document.getElementById('home-region');
   rgEl.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span class="t-region-name"></span>';
@@ -3659,7 +3698,7 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
 // 전체 초기화: 장부·읽지 못한 원본 보관본·마지막 백업 날짜와 그에 딸린 메모리 상태를 함께 지운다.
 // 반환: 지우지 못한 키 목록(빈 배열이면 성공).
 function wipeAllStorage() {
-  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY, NL_ON_KEY, INSTALL_OFF_KEY];
+  const keys = [STORAGE_KEY, RESCUE_KEY, BACKUP_AT_KEY, NL_ON_KEY, INSTALL_OFF_KEY, TERMS_KEY];
   for (const k of keys) { try { localStorage.removeItem(k); } catch (_) { /* 아래에서 남았는지 확인 */ } }
   const left = keys.filter(k => { try { return localStorage.getItem(k) !== null; } catch (_) { return true; } });
   if (left.length) return left;
@@ -3703,6 +3742,7 @@ window.addEventListener('storage', e => {
     if (e.key === BACKUP_AT_KEY) { renderBackupInfo(); renderBackupReminder(); }
     if (e.key === NL_ON_KEY) applyNLOption();
     if (e.key === INSTALL_OFF_KEY) renderInstall();
+    if (e.key === TERMS_KEY) renderTermsLine();
     return;
   }
   if (e.key === null) applyNLOption();   // 저장소가 통째로 비워졌을 때

@@ -509,6 +509,60 @@ await section('⑨ (베타) 꼬리표 · 관리 화면의 앱 정보(이름·버
   ok((html.match(/베타/g) || []).length === (html.match(/const BRAND_STAGE = '\(베타\)'|"\(베타\)"|\(베타\)/g) || []).length && /const BRAND_STAGE = '\(베타\)';/.test(html), '"(베타)" 글자는 상수와 주석에만(화면 문구에 손으로 치지 않는다)');
 });
 
+await section('⑩ 이용약관 — [시작하기]=동의 · 이미 쓰던 기기는 홈에서 한 번(약관 판 2026-12d)', async () => {
+  const TK = KEY + '_terms';
+  const html = readFileSync(ROOT + '/index.html', 'utf8');
+  const ver = (html.match(/const TERMS_VER = '([^']+)'/) || [])[1] || '';
+  ok(/^\d{4}-\d{2}[a-z]?$/.test(ver), '앱의 약관 판 — ' + ver);
+  let mainVer = '';
+  try { mainVer = JSON.parse(readFileSync('/Users/spacenulmaru/Prepaid_PWA/harness/service-stage.json', 'utf8')).termsVer; } catch (_) { /* 본체 리포가 없으면 건너뜀 */ }
+  if (mainVer && !process.env.STAFF_ROOT) ok(ver === mainVer, '약관 판 = 본체 리포의 판(' + mainVer + ')');
+  // 처음 쓰는 기기
+  let ctx = await newCtx();
+  let page = await openApp(ctx);
+  const line = await innerOf(page, '#setup-terms');
+  ok(/\[시작하기\]를 누르면 이용약관에 동의하게 돼요/.test(line) && /개인정보처리방침/.test(line), '처음 화면: [시작하기] 아래에 "누르면 이용약관에 동의하게 돼요"·방침 링크 — ' + line);
+  const pos = await page.evaluate(() => { const b = document.getElementById('btn-setup-done').getBoundingClientRect(), l = document.getElementById('setup-terms').getBoundingClientRect(); const as = [...document.querySelectorAll('#setup-terms a')].map(a => ({ href: a.href, target: a.target, rel: a.rel, h: a.getBoundingClientRect().height })); return { below: l.top >= b.bottom, inView: l.bottom <= window.innerHeight, as }; });
+  ok(pos.below && pos.inView, '약관 줄은 [시작하기] 바로 아래·첫 화면 안 — ' + JSON.stringify({ below: pos.below, inView: pos.inView }));
+  ok(pos.as.length === 2 && pos.as[0].href === 'https://app.bapjangbu.com/docs/terms.html' && pos.as[1].href === 'https://app.bapjangbu.com/docs/privacy.html' && pos.as.every(a => a.target === '_blank' && /noopener/.test(a.rel)), '링크 둘: 이용약관·개인정보처리방침(새 탭)');
+  ok(await page.evaluate(k => localStorage.getItem(k), TK) === null, '누르기 전에는 동의 기록이 없다');
+  await page.click('#btn-setup-done'); await page.waitForTimeout(120);
+  ok(await page.evaluate(k => localStorage.getItem(k), TK) === ver, '[시작하기] → 동의한 판을 기기에 적는다 — ' + await page.evaluate(k => localStorage.getItem(k), TK));
+  ok(await page.evaluate(() => document.getElementById('home-terms').innerHTML) === '', '방금 동의한 기기의 홈에는 약관 줄이 없다');
+  await ctx.close();
+  // 이미 쓰던 기기(동의 기록 없음)
+  ctx = await newCtx({ width: 360, height: 640 });
+  const data = D([st('s0', '만리성')], [tx('t0', 's0', '충전', 27000, PAST)]);
+  page = await openApp(ctx, data);
+  const before = await storedRaw(page);
+  ok(await visible(page, '#terms-banner') && /이용약관에 동의해 주세요/.test(await innerOf(page, '#home-terms')) && /동의하기 전에도 기록은 그대로 쓸 수 있어요/.test(await innerOf(page, '#home-terms')), '이미 쓰던 기기: 홈에 "이용약관에 동의해 주세요" 줄 — ' + (await innerOf(page, '#home-terms')).replace(/\n+/g, ' / '));
+  ok(await page.evaluate(() => { const a = document.querySelector('#home-terms a'); return a && a.href === 'https://app.bapjangbu.com/docs/terms.html' && a.target === '_blank'; }), '[이용약관 보기] 링크(새 탭)');
+  ok(!(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) && (await page.evaluate(() => document.getElementById('btn-terms-agree').getBoundingClientRect().height)) >= 40, '360px: 넘침 없음·버튼 높이 40px 이상');
+  // 동의 전에도 쓸 수 있다(막지 않는다)
+  await page.evaluate(() => document.querySelector('.store-card .bal-fix').click()); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => document.getElementById('modal-bal').classList.contains('show')), '동의 전에도 기록 기능을 쓸 수 있다(막지 않는다)');
+  await page.click('#btn-bal-close');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
+  ok(await visible(page, '#terms-banner'), '동의하지 않고 다시 열면 줄이 또 보인다');
+  await page.click('#btn-terms-agree'); await page.waitForTimeout(100);
+  ok(await page.evaluate(k => localStorage.getItem(k), TK) === ver && await page.evaluate(() => document.getElementById('home-terms').innerHTML) === '', '[동의하고 계속] → 판을 적고 줄이 사라진다');
+  ok(/감사합니다/.test(await toastText(page)) && (await storedRaw(page)) === before, '알림이 뜨고 장부(원본 키)는 한 글자도 바뀌지 않는다');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
+  ok(!(await visible(page, '#terms-banner')), '다시 열어도 묻지 않는다');
+  // 예전 판에 동의한 기기 → "바뀌었어요"
+  await page.evaluate(k => localStorage.setItem(k, '2026-12c'), TK);
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
+  ok(/이용약관이 바뀌었어요/.test(await innerOf(page, '#home-terms')), '예전 판에 동의한 기기: "이용약관이 바뀌었어요"');
+  await page.click('#btn-terms-agree'); await page.waitForTimeout(100);
+  // 백업 파일에는 들어가지 않고, 전체 초기화는 지운다
+  await page.evaluate(() => showScreen('screen-manage'));
+  const dl = await download(page, '#btn-backup');
+  ok(!!dl && JSON.stringify(Object.keys(JSON.parse(dl.text)).sort()) === JSON.stringify(['settings', 'stores', 'transactions']), '백업 파일 형식은 그대로(동의 기록은 들어가지 않는다)');
+  await page.click('#btn-reset'); await page.waitForTimeout(100); await page.click('#ask-ok'); await page.waitForTimeout(100); await page.click('#ask-ok'); await page.waitForTimeout(200);
+  ok((await page.evaluate(() => Object.keys(localStorage))).length === 0, '전체 초기화는 동의 기록도 지운다');
+  await ctx.close();
+});
+
 ok(dialogs === 0, '기기 기본 팝업(confirm/prompt/alert)은 한 번도 뜨지 않는다');
 ok(pageErrors.length === 0, '페이지 예외 없음' + (pageErrors.length ? ' — ' + pageErrors.slice(0, 3).join(' | ') : ''));
 
