@@ -124,7 +124,8 @@ await section('① 이름·manifest', async () => {
 
   const ctx = await newCtx();
   const page = await openApp(ctx);
-  ok(await page.title() === '밥장부 개인용', '탭 제목 = "밥장부 개인용" — 지금: ' + await page.title());
+  ok(/^밥장부 개인용( \(베타\))?$/.test(await page.title()), '탭 제목 = "밥장부 개인용"(+ 단계 꼬리표) — 지금: ' + await page.title());
+  ok(/<title>밥장부 개인용<\/title>/.test(readFileSync(ROOT + '/index.html', 'utf8')), 'HTML의 <title>은 "밥장부 개인용" 그대로(꼬리표는 화면에서만 붙인다)');
   ok(/밥장부 개인용/.test(await innerOf(page, '#screen-setup h1')), '처음 화면 제목 = "밥장부 개인용"');
   ok(/직원·손님 누구나/.test(await innerOf(page, '#screen-setup')), '처음 화면이 "직원·손님 누구나 쓸 수 있어요"를 알린다');
   await page.evaluate(() => { document.getElementById('setup-region').value = '서울 광진구'; });
@@ -327,25 +328,30 @@ await section('⑤ 예시 목록 없음', async () => {
   await ctx.close();
 });
 
-/* ================= ⑥ 화면에 '베타'·'직원용' 없음 ================= */
+/* ================= ⑥ 화면에 '직원용' 없음 · '베타'는 꼬리표 자리에만 ================= */
 await section('⑥ 화면 글자', async () => {
   const ctx = await newCtx();
   const bad = /베타|beta|직원용|PoC/i;
+  // (베타) 꼬리표(.brand-tag)와 앱 정보의 이름·버전 줄은 빼고 본다 — 그 밖의 글자에 손으로 친 "베타"가 없어야 한다(2026-12-23 꼬리표 도입)
+  const bodyText = page => page.evaluate(() => {
+    const els = [...document.querySelectorAll('.brand-tag, #appinfo-name, #appinfo-version')]; const keep = els.map(e => e.textContent);
+    els.forEach(e => { e.textContent = ''; }); const t = document.body.innerText; els.forEach((e, i) => { e.textContent = keep[i]; }); return t;
+  });
   const page = await openApp(ctx);
   const seen = [];
-  seen.push(['처음 화면', await page.evaluate(() => document.body.innerText)]);
+  seen.push(['처음 화면', await bodyText(page)]);
   await page.evaluate(() => { document.getElementById('setup-region').value = '서울 광진구'; });
   await page.click('#btn-setup-done'); await page.waitForTimeout(100);
   await page.evaluate(() => { localStorage.setItem('bapjangbu_staff_v1', JSON.stringify({ settings: { region: '서울 광진구' }, stores: [{ id: 's0', name: '만리성', dong: '', source: '자유입력', createdAt: '2026-11-01' }], transactions: [{ id: 't0', storeId: 's0', type: '충전', amount: 9000, date: '2026-11-01', memo: '', inputMethod: '버튼' }] })); loadDB(); showScreen('screen-home'); });
-  seen.push(['홈', await page.evaluate(() => document.body.innerText)]);
+  seen.push(['홈', await bodyText(page)]);
   await page.evaluate(() => showScreen('screen-manage'));
-  seen.push(['관리', await page.evaluate(() => document.body.innerText)]);
+  seen.push(['관리', await bodyText(page)]);
   await page.evaluate(() => openStoreModal()); await page.waitForTimeout(150);
-  seen.push(['음식점 등록 창', await page.evaluate(() => document.body.innerText)]);
+  seen.push(['음식점 등록 창', await bodyText(page)]);
   await page.click('#btn-store-close');
   await page.evaluate(() => openTxModal('t0')); await page.waitForTimeout(50);
-  seen.push(['기록 수정 창', await page.evaluate(() => document.body.innerText)]);
-  for (const [where, text] of seen) { const m = text.match(bad); ok(!m, where + ': 화면에 "베타"·"직원용" 글자가 없다' + (m ? ' — 찾음: ' + m[0] : '')); }
+  seen.push(['기록 수정 창', await bodyText(page)]);
+  for (const [where, text] of seen) { const m = text.match(bad); ok(!m, where + ': 꼬리표 자리 말고는 "베타"·"직원용" 글자가 없다' + (m ? ' — 찾음: ' + m[0] : '')); }
   await ctx.close();
 });
 
@@ -468,6 +474,39 @@ await section('⑧ 문장으로 입력 — 선택 기능(기본 끔, 사용자 �
   ok(left.length === 0, '전체 초기화는 선택 기능 보조 키까지 지운다 — 남은 키: ' + left.join(','));
   ok(await page.evaluate(() => document.getElementById('nl-wrap').style.display === 'none'), '초기화 뒤에는 다시 꺼진 상태');
   await ctx.close();
+});
+
+await section('⑨ (베타) 꼬리표 · 관리 화면의 앱 정보(이름·버전·저작권)', async () => {
+  const swText = readFileSync(ROOT + '/sw.js', 'utf8');
+  const cacheN = (swText.match(/const CACHE = 'bapjangbu-staff-v(\d+)'/) || [])[1];
+  const man = JSON.parse(readFileSync(ROOT + '/manifest.json', 'utf8'));
+  const html = readFileSync(ROOT + '/index.html', 'utf8');
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+    const w = '[' + vp.width + 'px] ';
+    const ctx = await newCtx(vp);
+    const page = await openApp(ctx);
+    ok((await innerOf(page, '#screen-setup h1')).replace(/\s+/g, ' ').trim() === '밥장부 개인용 (베타)' || (await innerOf(page, '#screen-setup h1')).replace(/\s+/g, '') === '밥장부개인용(베타)', w + '처음 화면 제목에 (베타) — ' + await innerOf(page, '#screen-setup h1'));
+    ok(await page.title() === '밥장부 개인용 (베타)', w + '탭 제목 "밥장부 개인용 (베타)" — ' + await page.title());
+    await page.click('#btn-setup-done'); await page.waitForTimeout(120);
+    const head = await page.evaluate(() => { const wm = document.querySelector('#appbar .wordmark'), tag = wm.querySelector('.brand-tag'), role = document.querySelector('#appbar .rolemark'); const a = wm.getBoundingClientRect(), r = role.getBoundingClientRect(), b = document.getElementById('appbar').getBoundingClientRect(); return { text: wm.textContent, tag: tag.textContent, oneLine: a.height < 40, noOverlap: a.right <= r.left + 1, inBar: r.right <= b.right, over: document.documentElement.scrollWidth > document.documentElement.clientWidth }; });
+    ok(head.text === '밥장부(베타)' && head.tag === '(베타)', w + '머리글 "밥장부" 뒤에 (베타) — ' + head.text);
+    ok(head.oneLine && head.noOverlap && head.inBar && !head.over, w + '머리글이 한 줄이고 [개인용] 표시와 겹치지 않는다 — ' + JSON.stringify(head));
+    await page.click('#tabbar button[data-screen="screen-manage"]'); await page.waitForTimeout(100);
+    const info = await innerOf(page, '#mgmt-appinfo');
+    ok(/앱 이름: 밥장부 개인용 \(베타\)/.test(info), w + '앱 정보: 이름 — ' + info.replace(/\n+/g, ' / ').slice(0, 80));
+    const ver = (info.match(/앱 버전: v(\S+)/) || [])[1] || '';
+    ok(/^1\.0\.0-beta\.\d+$/.test(ver), w + '앱 정보: 버전 v' + ver);
+    ok(!!cacheN && ver === '1.0.0-beta.' + cacheN, w + '버전의 숫자 = 서비스워커 캐시 숫자(v' + cacheN + ')');
+    ok(/© 2026 밥장부 개인용 · 밥장부 운영자\. All rights reserved\./.test(info), w + '앱 정보: 저작권 줄');
+    ok(/저장 위치: 이 폰/.test(info) && /행정안전부 지방행정 인허가데이터/.test(info) && /개인 운영/.test(info), w + '앱 정보: 저장 위치·데이터 출처·운영');
+    const g = await page.evaluate(() => { const c = document.getElementById('mgmt-appinfo'); c.scrollIntoView({ block: 'end' }); const r = c.getBoundingClientRect(), last = [...document.querySelectorAll('#screen-manage > *')].pop(); return { over: document.documentElement.scrollWidth > document.documentElement.clientWidth, isLast: last === c, l: r.left, r: r.right, vw: document.documentElement.clientWidth }; });
+    ok(!g.over && g.isLast && g.l >= 0 && g.r <= g.vw, w + '앱 정보 카드는 관리 화면 맨 아래·가로 넘침 없음 — ' + JSON.stringify(g));
+    ok(await visible(page, '#mgmt-legal a[href$="terms.html"]'), w + '이용약관·개인정보처리방침 링크 줄은 그대로 있다');
+    await ctx.close();
+  }
+  ok(man.name === '밥장부 개인용' && man.short_name === '밥장부 개인용' && !/베타/.test(JSON.stringify(man)), '홈 화면 아이콘 이름(manifest)에는 (베타)를 붙이지 않는다');
+  ok(/<meta name="apple-mobile-web-app-title" content="밥장부 개인용">/.test(html), '아이폰 홈 화면 이름도 그대로');
+  ok((html.match(/베타/g) || []).length === (html.match(/const BRAND_STAGE = '\(베타\)'|"\(베타\)"|\(베타\)/g) || []).length && /const BRAND_STAGE = '\(베타\)';/.test(html), '"(베타)" 글자는 상수와 주석에만(화면 문구에 손으로 치지 않는다)');
 });
 
 ok(dialogs === 0, '기기 기본 팝업(confirm/prompt/alert)은 한 번도 뜨지 않는다');

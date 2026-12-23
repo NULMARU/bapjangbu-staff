@@ -424,6 +424,11 @@
   .banner.info { background: #fffdf6; border-color: var(--gold); }
   .banner .row { margin-top: 8px; flex-wrap: wrap; }
   .banner .row > * { flex: 1 1 auto; }
+  /* 서비스 단계 꼬리표 "(베타)" — 글자는 BRAND_STAGE 한 곳(paintBrandStage). 비어 있으면 아무것도 그리지 않는다 */
+  .brand-tag { margin-left: 4px; font-family: var(--sans, inherit); font-size: .62em; font-weight: 700; letter-spacing: 0; color: var(--ink-soft); white-space: nowrap; vertical-align: baseline; }
+  .brand-tag:empty { display: none; }
+  .app-info div { font-size: 14px; line-height: 1.7; color: var(--ink-soft); word-break: keep-all; }
+  .app-info .app-copy { margin-top: 8px; font-size: 12px; text-align: center; }
   /* 홈 화면에 추가 안내(2026-12-23) — 폰·태블릿 브라우저 탭에서 열었을 때만 그린다 */
   .install-box { text-align: left; }
   .install-box .install-title { display: block; font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
@@ -554,7 +559,7 @@
 
 <header id="appbar">
   <svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>
-  <span class="wordmark">밥장부</span>
+  <span class="wordmark">밥장부<span class="brand-tag"></span></span>
   <span class="rolemark">개인용</span>
 </header>
 <!-- 저장 실패·읽지 못한 기록 보관 안내 (화면이 바뀌어도 맨 위에 남는다) -->
@@ -564,7 +569,7 @@
   <!-- ⓪ 최초 설정 -->
   <section class="screen" id="screen-setup">
     <svg class="seal" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>
-    <h1>밥장부 개인용</h1>
+    <h1>밥장부 개인용<span class="brand-tag"></span></h1>
     <p class="sub" id="setup-intro">음식점에 맡긴 선금과 쓴 돈을 내 폰에 적어 두는 개인 기록장이에요.<br>직원·손님 누구나 쓸 수 있어요.</p>
     <div class="personal-note" id="setup-note"></div>
     <!-- 홈 화면에 추가 안내 — 아이폰·앱 안 브라우저는 이 안내가 먼저 나오고(아래 설정 묶음은 [… 그냥 쓸게요]를 눌러야 보인다), 안드로이드는 안내만 얹는다 -->
@@ -766,6 +771,17 @@
       <div class="nl-hint privacy-note"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>이 기록은 이 폰에만 저장되고 앱 자체 잠금은 없어요 — 폰을 빌려주면 그대로 보입니다. 폰 잠금화면을 꼭 사용하고, 폰을 바꿀 때는 백업 파일로 옮겨 주세요.</span></div>
       <div class="nl-hint privacy-note legal-note" id="mgmt-legal"><span><a href="https://app.bapjangbu.com/docs/terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="https://app.bapjangbu.com/docs/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> — 이 앱은 내가 적는 개인 기록장이에요. 공식 잔액은 음식점 기기가 기준이고, 운영자는 기록의 정확성을 보증하지 않아요.</span></div>
     </div>
+
+    <!-- 앱 정보 — 이름·버전·저작권(음식점 앱의 [앱 정보]와 같은 순서). 글자는 paintAppInfo가 상수에서 그린다 -->
+    <div class="label" style="margin-top:24px;">앱 정보</div>
+    <div class="card app-info" id="mgmt-appinfo">
+      <div id="appinfo-name"></div>
+      <div id="appinfo-version"></div>
+      <div>저장 위치: 이 폰 (서버에 올리지 않아요)</div>
+      <div>데이터 출처: 음식점 검색 — 행정안전부 지방행정 인허가데이터</div>
+      <div>운영: 밥장부 운영자(개인 운영) · 무료 · 시범 운영 중</div>
+      <div class="app-copy" id="appinfo-copy"></div>
+    </div>
   </section>
 
   <!-- 하단 탭바 (입력 화면은 현황의 음식점 카드에서 진입) -->
@@ -912,6 +928,22 @@ const SIDO_FULL = {
 /* =====================================================
    데이터 저장 (localStorage: bapjangbu_staff_v1)
 ===================================================== */
+// 앱 버전 — 숫자(beta.N)는 sw.js 캐시 이름의 vN과 같게 올린다(하니스가 대조한다).
+const APP_VERSION = '1.0.0-beta.14';
+const APP_NAME = '밥장부 개인용';
+// 서비스 단계 꼬리표(사용자 지시 2026-12-23 — 음식점 앱과 같이 정식판 전까지 "(베타)"). 정식판에서 떼려면 이 값을 ''로 바꾸면 된다.
+// 홈 화면 아이콘 이름(manifest·apple-mobile-web-app-title)에는 붙이지 않는다 — 설치한 아이콘 이름이 바뀌지 않게.
+const BRAND_STAGE = '(베타)';
+const OPERATOR_NAME = '밥장부 운영자';
+function paintBrandStage() {
+  document.querySelectorAll('.brand-tag').forEach(e => { e.textContent = BRAND_STAGE; });
+  document.title = APP_NAME + (BRAND_STAGE ? ' ' + BRAND_STAGE : '');
+}
+function paintAppInfo() {
+  document.getElementById('appinfo-name').textContent = '앱 이름: ' + APP_NAME + (BRAND_STAGE ? ' ' + BRAND_STAGE : '');
+  document.getElementById('appinfo-version').textContent = '앱 버전: v' + APP_VERSION;
+  document.getElementById('appinfo-copy').textContent = '© 2026 밥장부 개인용 · ' + OPERATOR_NAME + '. All rights reserved.';
+}
 const STORAGE_KEY = 'bapjangbu_staff_v1';
 
 let db = { settings: { region: null }, stores: [], transactions: [] };
@@ -3697,6 +3729,8 @@ document.querySelectorAll('#tabbar button').forEach(b => {
 });
 
 paintPersonalNotes();
+paintBrandStage();
+paintAppInfo();
 loadDB();
 applyNLOption();
 renderBanner();
